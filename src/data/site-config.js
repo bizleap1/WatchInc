@@ -1,3 +1,16 @@
+// Live domain of the site (no trailing slash). No domain yet, so it is left empty.
+// When the domain is ready, put it here, e.g. "https://watchinc.in" — that one change
+// switches on Google indexing, the sitemap and correct social share links.
+export const PRODUCTION_URL = "";
+
+// URL used for metadata: the real domain if set, otherwise the Vercel preview URL, otherwise localhost.
+export const SITE_URL =
+    PRODUCTION_URL ||
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
+
+// Only let search engines index the site once the real domain is set.
+export const IS_INDEXABLE = Boolean(PRODUCTION_URL);
+
 export const SITE_CONFIG = {
     brandName: "WATCH INC",
     practitionerName: "",

@@ -15,6 +15,7 @@ export async function generateMetadata({ params }) {
     return {
         title: `${piece.name} — ${piece.stone} Dial Timepiece | Watch Inc`,
         description: `${piece.line} Numbered limited edition of 300 natural stone dials cut from raw ${piece.mineralDetails.mineralogy.toLowerCase()}.`,
+        alternates: { canonical: `/watch/${piece.id}/` },
         openGraph: {
             title: `${piece.name} (${piece.stone}) — Watch Inc`,
             description: piece.line,

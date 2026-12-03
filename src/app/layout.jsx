@@ -1,9 +1,10 @@
 import "./globals.css";
 import SmoothScrollProvider from "@/components/providers/SmoothScrollProvider";
 import GrainOverlay from "@/components/ui/GrainOverlay";
+import { SITE_URL, IS_INDEXABLE } from "@/data/site-config";
 
 export const metadata = {
-  metadataBase: new URL("https://brand-timepieces.example"),
+  metadataBase: new URL(SITE_URL),
   title: "Watch Inc — Numbered Natural Stone Dial Timepieces",
   description: "Six stones. Six intentions. Six limited editions cut from raw natural crystalline matrix. Numbered, limited haute horlogerie.",
   keywords: [
@@ -16,6 +17,16 @@ export const metadata = {
     "sodalite watch",
     "limited edition horlogerie",
   ],
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: "Watch Inc",
+    title: "Watch Inc — Numbered Natural Stone Dial Timepieces",
+    description: "Six stones. Six intentions. Six limited editions with natural stone dials.",
+    images: [{ url: "/images/hero/scenes/overflow.webp", width: 2400, height: 1339, alt: "Watch Inc natural stone dial watch" }],
+  },
+  twitter: { card: "summary_large_image" },
+  robots: IS_INDEXABLE ? { index: true, follow: true } : { index: false, follow: false },
 };
 export default function RootLayout({ children, }) {
   return (<html lang="en" className="dark">
