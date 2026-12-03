@@ -922,15 +922,18 @@ export default function HeroSlider({ isReady = true, initialOpenId = null }) {
     // =========================================================================
     // 5. MICRO-INTERACTIONS (Hero Hover/Focus Pause + Panel Hover Preview)
     // =========================================================================
-    const handleStageMouseEnter = useCallback(() => {
-        isHoveredRef.current = true;
-        clearAutoTimer();
-    }, [clearAutoTimer]);
+    // The stage fills the whole screen, so pausing whenever the mouse is over it meant the
+    // slider almost never moved on desktop. Autoplay now only pauses over the colour panel / front watch.
+    const handleStageMouseEnter = useCallback(() => { }, []);
     const handleStageMouseLeave = useCallback(() => {
         isHoveredRef.current = false;
         scheduleAutoSlide();
     }, [scheduleAutoSlide]);
-    const handleHeroFocusCapture = useCallback(() => {
+    // Pause for keyboard focus only (a mouse click also focuses elements, which used to stop the slider for good).
+    const handleHeroFocusCapture = useCallback((e) => {
+        let keyboard = true;
+        try { keyboard = e.target.matches(":focus-visible"); } catch { /* old browsers: treat as keyboard */ }
+        if (!keyboard) return;
         isFocusedRef.current = true;
         clearAutoTimer();
     }, [clearAutoTimer]);
@@ -970,6 +973,8 @@ export default function HeroSlider({ isReady = true, initialOpenId = null }) {
         }
     });
     const handlePanelLeave = contextSafe(() => {
+        isHoveredRef.current = false;
+        scheduleAutoSlide();
         if (isAnimatingRef.current || isProductOpenRef.current || isMobileViewport()) {
             return;
         }
