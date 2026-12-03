@@ -19,9 +19,8 @@ export default function WatchArtwork({
 
   return (
     <div
-      className={`relative w-full h-full select-none ${
-        isMoody ? "hero-moody-mask" : ""
-      } ${className}`}
+      className={`relative w-full h-full select-none ${isMoody ? "hero-moody-mask" : ""
+        } ${className}`}
     >
       <Image
         key={src}
@@ -36,13 +35,11 @@ export default function WatchArtwork({
             ? "(max-width: 768px) 90vw, 48vw"
             : "(max-width: 768px) 60vw, 38vw"
         }
-        className={`object-contain pointer-events-none select-none ${
-          isMoody
-            ? "drop-shadow-[0_28px_54px_rgba(0,0,0,0.55)]"
-            : "drop-shadow-[0_24px_38px_rgba(0,0,0,0.34)]"
-        }`}
+        className={`object-contain pointer-events-none select-none ${isMoody
+            ? "drop-shadow-[0_26px_44px_rgba(56,44,30,0.22)]"
+            : "drop-shadow-[0_22px_34px_rgba(56,44,30,0.18)]"
+          }`}
       />
     </div>
   );
 }
-

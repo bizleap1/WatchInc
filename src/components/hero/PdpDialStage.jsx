@@ -13,7 +13,7 @@ import { outerRingSVG, innerRingSVG } from "./pdpRings";
 // (bottom colour = the right panel / navbar cream, so both halves feel like one page)
 // Same top-dark → bottom-light effect as czard, in the site's cream theme
 // (bottom colour = the right panel / navbar cream, so both halves feel like one page)
-const BG = "linear-gradient(180deg, #D9CAB3 0%, #E9DFCF 55%, #F6EFE4 100%)";
+const BG = "linear-gradient(180deg, #D9CAB3 0%, #E9DFCF 55%, #F3ECE1 100%)";
 
 export default function PdpDialStage({ isOpen }) {
     const outer = useMemo(() => outerRingSVG(), []);

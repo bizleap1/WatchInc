@@ -743,46 +743,59 @@ export default function PickStoneSection() {
     lenis?.start?.();
   }, [lenis]);
 
-  // Freeze the film's last frame on a cover that outlives this page. HeroSlider on /watches
-  // opens the detail drawer behind it, then wipes the cover away from the left, so the
-  // product page slides in straight out of the film — no black screen, no slider hero in between.
+  // Hand the film over to a cover that outlives this page. The cover is an exact copy of the
+  // film layer (same styles, same title), and the REAL playing <video> is moved into it, so the
+  // film keeps running with its name on screen while /watches loads behind. HeroSlider then
+  // opens the detail drawer underneath and wipes the cover away from the left: no static frame,
+  // no title disappearing, no black screen.
   const goToProduct = useCallback((href) => {
     if (!document.getElementById("wi-deeplink-cover")) {
       const cover = document.createElement("div");
       cover.id = "wi-deeplink-cover";
       cover.setAttribute("aria-hidden", "true");
       cover.style.cssText =
-        "position:fixed;inset:0;z-index:100000;background:#0A0A0B center/cover no-repeat;pointer-events:none;clip-path:inset(0 0 0 0)";
-      // Snapshot the current video frame so the cover looks exactly like the paused film.
-      const video = document.querySelector(".pick-stone__film-video");
-      if (video && video.videoWidth) {
-        try {
-          const c = document.createElement("canvas");
-          c.width = video.videoWidth;
-          c.height = video.videoHeight;
-          c.getContext("2d").drawImage(video, 0, 0, c.width, c.height);
-          cover.style.backgroundImage = `url("${c.toDataURL("image/jpeg", 0.9)}")`;
-          cover.style.backgroundPosition = getComputedStyle(video).objectPosition || "50% 100%";
-        } catch (err) { /* keep the dark cover */ }
-        // Keep the film playing on the cover: a copy of the video continues from the same moment
-        // (the file is already cached). The snapshot above shows until the copy is playing.
-        const film = document.createElement("video");
-        film.muted = true;
-        film.playsInline = true;
-        film.setAttribute("playsinline", "");
-        film.preload = "auto";
-        film.style.cssText = `position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:${getComputedStyle(video).objectPosition || "50% 100%"
-          };opacity:0`;
-        const startAt = video.currentTime;
-        film.addEventListener("loadedmetadata", () => { film.currentTime = startAt; }, { once: true });
-        film.addEventListener("playing", () => { film.style.opacity = "1"; }, { once: true });
-        film.src = video.currentSrc || video.src;
-        film.play().catch(() => { });
-        cover.appendChild(film);
+        "position:fixed;inset:0;z-index:100000;background:#0A0A0B;pointer-events:none;clip-path:inset(0 0 0 0)";
+
+      const filmLayer = document.querySelector(".pick-stone__film");
+      if (filmLayer) {
+        // This section's CSS disappears when the page changes, so the cover carries its own copy.
+        const css = document.getElementById("pick-stone-css");
+        if (css) cover.appendChild(css.cloneNode(true));
+
+        const copy = filmLayer.cloneNode(true);
+        copy.removeAttribute("role");
+        copy.classList.remove("is-clip");
+        copy.classList.add("is-shown");
+        copy.style.animation = "none";
+        copy.style.clipPath = "none";
+        copy.style.opacity = "1";
+        copy.querySelector(".pick-stone__skip")?.remove();
+        // Freeze the entrance animations in their finished state so nothing replays or fades.
+        copy.querySelectorAll(".pick-stone__film-title, .pick-stone__film-scene").forEach((el) => {
+          const cs = getComputedStyle(filmLayer.querySelector("." + [...el.classList][0]) || el);
+          el.style.animation = "none";
+          el.style.opacity = "1";
+          el.style.transform = cs.transform === "none" ? "none" : cs.transform;
+        });
+
+        // Swap the cloned (empty) video for the real one, which keeps its buffer and position.
+        const video = filmLayer.querySelector(".pick-stone__film-video");
+        const clonedVideo = copy.querySelector(".pick-stone__film-video");
+        if (video && clonedVideo) {
+          const t = video.currentTime;
+          clonedVideo.replaceWith(video);
+          video.removeAttribute("autoplay");
+          video.loop = false;
+          // Moving a <video> pauses it for a moment; resume right away from the same frame.
+          if (Math.abs(video.currentTime - t) > 0.05) video.currentTime = t;
+          video.play().catch(() => { });
+        }
+        cover.appendChild(copy);
       }
+
       document.body.appendChild(cover);
       // Safety net: never leave the screen covered if the next page fails to pick it up.
-      setTimeout(() => cover.remove(), 5000);
+      setTimeout(() => cover.remove(), 6000);
     }
     router.push(href);
   }, [router]);
@@ -910,7 +923,7 @@ export default function PickStoneSection() {
       {chosen?.phase === "film" &&
         createPortal(<StoneFilm stone={chosen.stone} cx={chosen.cx} cy={chosen.cy} startRadius={chosen.startRadius} onSkip={skip} />, document.body)}
 
-      <style dangerouslySetInnerHTML={{ __html: PICK_STONE_CSS }} />
+      <style id="pick-stone-css" dangerouslySetInnerHTML={{ __html: PICK_STONE_CSS }} />
     </section>
   );
 }

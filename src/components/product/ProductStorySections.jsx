@@ -17,15 +17,17 @@ import { getPdpStripImages } from "@/data/pdpImages";
 import { SITE_CONFIG } from "@/data/site-config";
 import { useStore } from "@/store/useStore";
 
-const CREAM = "#F6EFE4";
-const INK = "#1C1B1A";
-const MUTED = "#6F665A";
-const LINE = "rgba(28,27,26,0.12)";
-const SAND = "#EAE0D1";
+// Same palette as the homepage sections (Ritual, Dial variation, Selenite)
+const CREAM = "#F3ECE1";
+const INK = "#28251f";
+const TEXT = "#38332d";
+const MUTED = "#746a5d";
+const LINE = "#cfc4b5";
+const SAND = "#e3d7c6";
 
 function Eyebrow({ children, color = MUTED }) {
   return (
-    <p className="m-0 font-sans uppercase text-[11px] tracking-[0.28em]" style={{ color }}>
+    <p className="m-0 font-sans uppercase text-[11px] tracking-[0.19em]" style={{ color }}>
       {children}
     </p>
   );
@@ -73,7 +75,7 @@ export default function ProductStorySections({ product }) {
       {/* ===== 1. THREE TALL IMAGES (czard size: full screen height) ===== */}
       <section aria-label={`${product.name} gallery`} className="grid grid-cols-1 md:grid-cols-3 gap-2 px-2 pt-2">
         {strip.map((img) => (
-          <div key={img.src} className="relative w-full aspect-[4/5] md:aspect-auto md:h-[100svh] md:min-h-[560px] overflow-hidden" style={{ backgroundColor: img.contain ? SAND : "#222" }}>
+          <div key={img.src} className="relative w-full aspect-[4/5] md:aspect-auto md:h-[100svh] md:min-h-[560px] overflow-hidden" style={{ backgroundColor: SAND }}>
             <Image src={img.src} alt={img.alt} fill sizes="(max-width: 768px) 100vw, 33vw" className={img.contain ? "object-contain p-[8%]" : "object-cover"} />
           </div>
         ))}
@@ -82,7 +84,7 @@ export default function ProductStorySections({ product }) {
       {/* ===== 2. VIDEO BANNER (czard's looping video frame) ===== */}
       {bannerVideo && (
         <section aria-label={`${product.name} film`} className="px-2 pt-2">
-          <div className="relative w-full aspect-[16/9] md:aspect-[2.6/1] overflow-hidden bg-black">
+          <div className="relative w-full aspect-[16/9] md:aspect-[2.6/1] overflow-hidden" style={{ backgroundColor: SAND }}>
             <video
               key={bannerVideo}
               className="absolute inset-0 w-full h-full object-cover"
@@ -99,26 +101,22 @@ export default function ProductStorySections({ product }) {
         </section>
       )}
 
-      {/* ===== 3. STONE STORY ===== */}
-      <section aria-labelledby="pdp-story" className="pt-16 md:pt-24">
-        <div className="text-center px-6">
-          <Eyebrow>The stone</Eyebrow>
-          <h2 id="pdp-story" className="mt-3 mb-10 font-serif font-normal uppercase text-[clamp(32px,4.6vw,66px)] leading-[1.05]">
-            What <span className="italic">{product.stone}</span> has meant,
-            <br className="hidden md:block" /> for a very long time.
-          </h2>
+      {/* ===== 3. STONE STORY (image + copy, same layout as the homepage Ritual section) ===== */}
+      <section aria-labelledby="pdp-story" className="grid grid-cols-1 md:grid-cols-[1.15fr_1fr] gap-8 md:gap-[clamp(36px,5vw,80px)] items-center px-4 md:px-6 pt-20 md:pt-28">
+        <div className="relative aspect-[4/3] overflow-hidden" style={{ backgroundColor: SAND }}>
+          <Image src={product.images.dialMacro} alt={`${product.stone} natural mineral texture`} fill sizes="(max-width: 768px) 100vw, 55vw" className="object-cover" />
         </div>
-        <div className="relative w-full min-h-[70svh] flex items-center justify-center overflow-hidden">
-          <Image src={product.images.dialMacro} alt={`${product.stone} natural mineral texture`} fill sizes="100vw" className="object-cover" />
-          <div className="absolute inset-0" style={{ background: "rgba(20,16,12,0.62)" }} />
-          <div className="relative max-w-[820px] px-6 py-20 text-center" style={{ color: CREAM }}>
-            <p className="m-0 font-serif text-[clamp(22px,2.6vw,36px)] leading-[1.4]">{product.line || product.intention}</p>
-            <p className="mt-6 mb-0 text-[15px] leading-[1.7] opacity-85">
-              {product.mineralDetails?.growthStructure}. {product.mineralDetails?.veiningDescription}. Each dial is cut from its own piece of stone,
-              so the one on your wrist is the only one like it.
-            </p>
-            <p className="mt-8 mb-0 font-sans uppercase text-[11px] tracking-[0.28em] opacity-70">Stone meanings belong to cultural and crystal traditions.</p>
-          </div>
+        <div className="md:pr-[4vw]">
+          <Eyebrow>The stone</Eyebrow>
+          <h2 id="pdp-story" className="mt-4 mb-7 font-serif font-normal text-[clamp(38px,4vw,60px)] leading-[1.08] tracking-[-0.02em]">
+            What <span className="italic">{product.stone}</span> has meant, for a very long time.
+          </h2>
+          <p className="m-0 font-serif italic text-[clamp(20px,1.8vw,26px)] leading-[1.4]" style={{ color: TEXT }}>{product.line || product.intention}</p>
+          <p className="mt-6 mb-0 max-w-[470px] text-[15px] md:text-[16px] leading-[1.85]" style={{ color: "#5c554b" }}>
+            {product.mineralDetails?.growthStructure}. {product.mineralDetails?.veiningDescription}. Each dial is cut from its own piece of stone,
+            so the one on your wrist is the only one like it.
+          </p>
+          <p className="mt-8 mb-0 pt-6 border-t text-[12px] leading-[1.8]" style={{ borderColor: LINE, color: MUTED }}>Stone meanings belong to cultural and crystal traditions.</p>
         </div>
       </section>
 
@@ -129,14 +127,14 @@ export default function ProductStorySections({ product }) {
         </div>
         <div className="md:self-center">
           <Eyebrow>Specifications</Eyebrow>
-          <h2 id="pdp-specs" className="mt-3 mb-8 font-serif font-normal uppercase text-[clamp(30px,3.6vw,52px)] leading-none">
+          <h2 id="pdp-specs" className="mt-4 mb-8 font-serif font-normal text-[clamp(38px,4vw,60px)] leading-[1.08] tracking-[-0.02em]">
             Beyond the design.
           </h2>
           <dl className="m-0">
             {specRows.map(([k, v]) => (
               <div key={k} className="grid grid-cols-[140px_1fr] gap-4 py-3 border-b" style={{ borderColor: LINE }}>
                 <dt className="font-sans uppercase text-[11px] tracking-[0.2em]" style={{ color: MUTED }}>{k}</dt>
-                <dd className="m-0 text-[14px]">{v}</dd>
+                <dd className="m-0 text-[14px]" style={{ color: TEXT }}>{v}</dd>
               </div>
             ))}
           </dl>
@@ -148,15 +146,15 @@ export default function ProductStorySections({ product }) {
         <div className="flex items-end justify-between gap-6 px-4 md:px-6 mb-8">
           <div>
             <Eyebrow>More from the collection</Eyebrow>
-            <h2 id="pdp-more" className="mt-3 mb-0 font-serif font-normal uppercase text-[clamp(30px,4vw,56px)] leading-[1.05]">
+            <h2 id="pdp-more" className="mt-4 mb-0 font-serif font-normal text-[clamp(38px,4vw,60px)] leading-[1.08] tracking-[-0.02em]">
               {others.length} more stones, <span className="italic">{others.length} more stories</span>.
             </h2>
           </div>
           <div className="hidden md:flex items-center gap-3 shrink-0">
-            <button type="button" onClick={() => scrollRail(-1)} aria-label="Previous watches" className="w-11 h-11 rounded-full border flex items-center justify-center hover:bg-black hover:text-white transition-colors cursor-pointer" style={{ borderColor: "rgba(28,27,26,0.3)" }}>
+            <button type="button" onClick={() => scrollRail(-1)} aria-label="Previous watches" className="w-11 h-11 rounded-full border flex items-center justify-center hover:bg-[#28251f] hover:text-[#F3ECE1] transition-colors cursor-pointer" style={{ borderColor: "#b9ad9c" }}>
               <ArrowLeft size={16} strokeWidth={1.5} />
             </button>
-            <button type="button" onClick={() => scrollRail(1)} aria-label="More watches" className="w-11 h-11 rounded-full border flex items-center justify-center hover:bg-black hover:text-white transition-colors cursor-pointer" style={{ borderColor: "rgba(28,27,26,0.3)" }}>
+            <button type="button" onClick={() => scrollRail(1)} aria-label="More watches" className="w-11 h-11 rounded-full border flex items-center justify-center hover:bg-[#28251f] hover:text-[#F3ECE1] transition-colors cursor-pointer" style={{ borderColor: "#b9ad9c" }}>
               <ArrowRight size={16} strokeWidth={1.5} />
             </button>
           </div>
@@ -191,11 +189,11 @@ export default function ProductStorySections({ product }) {
       {/* ===== 6. FINAL CTA ===== */}
       <section className="px-4 md:px-6 pt-20 md:pt-28 pb-24 text-center">
         <Eyebrow>{product.dialNumberRange}</Eyebrow>
-        <h2 className="mt-4 mb-0 font-serif italic font-normal text-[clamp(40px,6vw,88px)] leading-none">{product.intention}</h2>
+        <h2 className="mt-4 mb-0 font-serif italic font-normal text-[clamp(40px,5.4vw,80px)] leading-[1.02] tracking-[-0.02em]">{product.intention}</h2>
         <button
           type="button"
           onClick={join}
-          className="mt-10 px-12 py-4 font-sans font-semibold uppercase text-[12px] tracking-[0.2em] transition-opacity hover:opacity-90 cursor-pointer"
+          className="mt-10 px-12 py-4 font-sans font-normal uppercase text-[11px] tracking-[0.19em] transition-opacity hover:opacity-90 cursor-pointer"
           style={{ backgroundColor: INK, color: CREAM }}
         >
           Join the waitlist

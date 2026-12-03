@@ -44,8 +44,8 @@ export default function Navbar() {
   const bagCount = cartItems.length || allocations.length;
   const isHomePage = pathname === "/";
   const isTransparent = isHomePage && !isScrolled && !mobileMenuOpen;
-  // Product pages (/watch/<id>/) use the light cream navbar to match the czard-style product hero
-  const isProductPage = pathname.startsWith("/watch/");
+  // Showcase (/watches/) and product pages (/watch/<id>/) use the light cream navbar to match the czard-style product hero
+  const isProductPage = pathname.startsWith("/watch");
   const isCream = ((isHomePage && isScrolled) || isProductPage) && !mobileMenuOpen;
 
   const updateActiveSection = useCallback(() => {
@@ -285,10 +285,10 @@ export default function Navbar() {
       <header
         aria-label="Primary navigation"
         className={`wi-navbar ${isCream ? "wi-navbar--cream" : ""} fixed top-0 left-0 right-0 z-[40] h-[64px] md:h-[80px] font-sans transition-[background-color,border-color,backdrop-filter] duration-300 ${isTransparent
-            ? "bg-transparent border-b border-transparent"
-            : isCream
-              ? "bg-[#F3ECE1] border-b border-[#28251f]/10"
-              : "bg-[#0A0A0B] border-b border-[#F3EFE7]/[0.08]"
+          ? "bg-transparent border-b border-transparent"
+          : isCream
+            ? "bg-[#F3ECE1] border-b border-[#28251f]/10"
+            : "bg-[#0A0A0B] border-b border-[#F3EFE7]/[0.08]"
           }`}
       >
         {/* Subtle top hairline sheen (only visible when not in transparent mode) */}
@@ -334,8 +334,8 @@ export default function Navbar() {
                     onClick={() => handleLinkClick(link)}
                     aria-current={isActive ? "location" : undefined}
                     className={`nav-underline py-1 bg-transparent border-0 no-underline font-sans text-[11.5px] lg:text-[12px] font-normal uppercase tracking-[0.16em] transition-colors duration-250 motion-reduce:transition-none cursor-pointer whitespace-nowrap drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)] ${isActive
-                        ? "text-[#F3EFE7]"
-                        : "text-[#F3EFE7]/80 [@media(hover:hover)]:hover:text-[#F3EFE7] focus-visible:text-[#F3EFE7]"
+                      ? "text-[#F3EFE7]"
+                      : "text-[#F3EFE7]/80 [@media(hover:hover)]:hover:text-[#F3EFE7] focus-visible:text-[#F3EFE7]"
                       }`}
                   >
                     {link.label}
@@ -458,8 +458,8 @@ export default function Navbar() {
                       }}
                       aria-current={isActive ? "location" : undefined}
                       className={`flex items-center justify-between text-left no-underline font-sans text-[14px] uppercase tracking-[0.14em] py-4 border-b border-[#F3EFE7]/[0.08] transition-colors duration-200 motion-reduce:transition-none cursor-pointer ${isActive
-                          ? "text-[#F3EFE7] font-medium"
-                          : "text-[#F3EFE7]/75 [@media(hover:hover)]:hover:text-[#F3EFE7] focus-visible:text-[#F3EFE7]"
+                        ? "text-[#F3EFE7] font-medium"
+                        : "text-[#F3EFE7]/75 [@media(hover:hover)]:hover:text-[#F3EFE7] focus-visible:text-[#F3EFE7]"
                         }`}
                     >
                       <span className="nav-underline-label py-0.5">{link.label}</span>

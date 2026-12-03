@@ -38,7 +38,7 @@ export default function WatchPage({ params }) {
                 id="wi-deeplink-cover"
                 data-pdp-cover="true"
                 aria-hidden="true"
-                style={{ position: "fixed", inset: 0, zIndex: 100000, background: "#F6EFE4", pointerEvents: "none", opacity: 1 }}
+                style={{ position: "fixed", inset: 0, zIndex: 100000, background: "#F3ECE1", pointerEvents: "none", opacity: 1 }}
             />
             <WatchesView initialOpenId={piece.id} />
         </>

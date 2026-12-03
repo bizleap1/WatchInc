@@ -19,7 +19,7 @@ export const collection = [
             dialGradient: ["#F9D37A", "#E3A93A", "#6B430D"],
         },
         dialNumberRange: "No. 0001 — 0300",
-        price: "{PRICE}",
+        price: "Price on launch",
         images: {
             hero: "/watches/overflow/front.webp",
             moody: "/watches/overflow/diagonal.webp",
@@ -56,7 +56,7 @@ export const collection = [
             dialGradient: ["#FDE8EC", "#E7A9B0", "#8A4D57"],
         },
         dialNumberRange: "No. 0001 — 0300",
-        price: "{PRICE}",
+        price: "Price on launch",
         images: {
             hero: "/watches/cherish/front.webp",
             moody: "/watches/cherish/diagonal.webp",
@@ -93,7 +93,7 @@ export const collection = [
             dialGradient: ["#D8C4F4", "#9B7FD1", "#3D245E"],
         },
         dialNumberRange: "No. 0001 — 0300",
-        price: "{PRICE}",
+        price: "Price on launch",
         images: {
             hero: "/watches/hush/front.webp",
             moody: "/watches/hush/diagonal.webp",
@@ -130,7 +130,7 @@ export const collection = [
             dialGradient: ["#E4B168", "#B9813B", "#482D08"],
         },
         dialNumberRange: "No. 0001 — 0300",
-        price: "{PRICE}",
+        price: "Price on launch",
         images: {
             hero: "/watches/ascent/front.webp",
             moody: "/watches/ascent/diagonal.webp",
@@ -167,7 +167,7 @@ export const collection = [
             dialGradient: ["#FFAC7D", "#E8743B", "#692209"],
         },
         dialNumberRange: "No. 0001 — 0300",
-        price: "{PRICE}",
+        price: "Price on launch",
         images: {
             hero: "/watches/wildfire/front.webp",
             moody: "/watches/wildfire/diagonal.webp",
@@ -204,7 +204,7 @@ export const collection = [
             dialGradient: ["#89B1F9", "#3F6FD1", "#0E244E"],
         },
         dialNumberRange: "No. 0001 — 0300",
-        price: "{PRICE}",
+        price: "Price on launch",
         images: {
             hero: "/watches/cadence/front.webp",
             moody: "/watches/cadence/diagonal.webp",

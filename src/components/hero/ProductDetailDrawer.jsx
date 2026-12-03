@@ -10,9 +10,11 @@ import { useStore } from "@/store/useStore";
 import { collection } from "@/data/collection";
 import { SITE_CONFIG } from "@/data/site-config";
 
-const CREAM = "#F6EFE4";
-const INK = "#1C1B1A";
-const MUTED = "#6F665A";
+// Same palette as the homepage sections
+const CREAM = "#F3ECE1";
+const INK = "#28251f";
+const TEXT = "#38332d";
+const MUTED = "#746a5d";
 
 function Tick() {
   return (
@@ -101,13 +103,13 @@ export default function ProductDetailDrawer({ slide, drawerRef, isOpen, pinWrapR
 
       {/* Eyebrow + italic name + one line */}
       <div data-detail-stagger>
-        <p className="m-0 uppercase text-[11px] tracking-[0.28em]" style={{ color: MUTED }}>
+        <p className="m-0 uppercase text-[11px] tracking-[0.19em]" style={{ color: MUTED }}>
           {slide.stoneLabel}
         </p>
-        <h2 className="mt-3 mb-0 font-serif italic font-normal uppercase text-[clamp(34px,3vw,46px)] leading-none tracking-[0.04em]">
+        <h2 className="mt-3 mb-0 font-serif font-normal uppercase text-[clamp(36px,3.2vw,50px)] leading-none tracking-[0.12em]">
           {slide.titleLine1}
         </h2>
-        <p className="mt-4 mb-0 text-[15px] leading-[1.6]" style={{ color: "#3A3631" }}>
+        <p className="mt-4 mb-0 font-serif italic text-[20px] leading-[1.45]" style={{ color: TEXT }}>
           {piece?.line || slide.filmHeadline}
         </p>
       </div>
@@ -115,7 +117,7 @@ export default function ProductDetailDrawer({ slide, drawerRef, isOpen, pinWrapR
       {/* ✓ Spec checklist */}
       <ul data-detail-stagger className="mt-6 mb-0 p-0 list-none flex flex-col gap-3">
         {checklist.map((item) => (
-          <li key={item} className="flex items-center gap-3 uppercase text-[12px] tracking-[0.12em]">
+          <li key={item} className="flex items-center gap-3 uppercase text-[11px] tracking-[0.16em]">
             <Tick />
             {item}
           </li>
@@ -123,8 +125,8 @@ export default function ProductDetailDrawer({ slide, drawerRef, isOpen, pinWrapR
       </ul>
 
       {/* Six-stone switcher (like czard's Veni / Vidi / Vici thumbnails) */}
-      <div data-detail-stagger className="mt-7 pt-6 border-t border-black/10">
-        <p className="m-0 uppercase text-[11px] tracking-[0.28em]" style={{ color: MUTED }}>The six stones</p>
+      <div data-detail-stagger className="mt-7 pt-6 border-t border-[#cfc4b5]">
+        <p className="m-0 uppercase text-[11px] tracking-[0.19em]" style={{ color: MUTED }}>The six stones</p>
         <div className="mt-3 grid grid-cols-6 gap-2">
           {collection.map((p) => {
             const active = p.id === slide.id;
@@ -135,7 +137,7 @@ export default function ProductDetailDrawer({ slide, drawerRef, isOpen, pinWrapR
                 href={`/watch/${p.id}/`}
                 aria-label={`${p.name}, ${p.stone}`}
                 aria-current={active ? "true" : undefined}
-                className="relative block aspect-[3/4] border transition-colors hover:border-black/30"
+                className="relative block aspect-[3/4] border transition-colors hover:border-[#b9ad9c]"
                 style={{ borderColor: active ? INK : "transparent" }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -150,19 +152,19 @@ export default function ProductDetailDrawer({ slide, drawerRef, isOpen, pinWrapR
       <div data-detail-stagger className="mt-auto pt-8">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <p className="m-0 font-serif text-[28px] leading-none">{slide.pricePlaceholder || `₹ ${SITE_CONFIG.watchPrice}`}</p>
+            <p className="m-0 font-serif text-[28px] leading-none">{SITE_CONFIG.watchPrice}</p>
             <p className="mt-2 mb-0 text-[12px]" style={{ color: MUTED }}>
               {slide.dialRangeLabel}
             </p>
           </div>
           <button type="button" onClick={handleShare} data-cursor="LINK" aria-label="Copy link to this watch"
-            className="shrink-0 flex items-center gap-2 text-[12px] uppercase tracking-[0.14em] hover:opacity-70 transition-opacity cursor-pointer" style={{ color: MUTED }}>
+            className="shrink-0 flex items-center gap-2 text-[11px] uppercase tracking-[0.19em] hover:opacity-70 transition-opacity cursor-pointer" style={{ color: MUTED }}>
             {copied ? <Check size={13} strokeWidth={1.5} /> : <Share2 size={13} strokeWidth={1.5} />}
             {copied ? "Copied" : "Share"}
           </button>
         </div>
         <button type="button" onClick={() => openWaitlist(slide.id)} data-cursor="LINK"
-          className="mt-5 w-full py-4 font-semibold uppercase text-[12px] tracking-[0.2em] transition-opacity hover:opacity-90 cursor-pointer"
+          className="mt-5 w-full py-4 font-normal uppercase text-[11px] tracking-[0.19em] transition-opacity hover:opacity-90 cursor-pointer"
           style={{ backgroundColor: INK, color: CREAM }}>
           Join the waitlist
         </button>

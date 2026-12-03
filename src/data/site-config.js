@@ -16,8 +16,9 @@ export const SITE_CONFIG = {
     practitionerName: "",
     ritualDate: "{DATE}",
     sampleDialNo: "{DIAL_NO}",
-    watchPrice: "{PRICE}",
-    selenitePlatePrice: "{PRICE}",
+    // Shown wherever a price appears. Replace with the real price (e.g. "₹ 24,999") once it is final.
+    watchPrice: "Price on launch",
+    selenitePlatePrice: "Price on launch",
     editionPerStone: 300,
     editionLabel: "300 PIECES PER STONE",
     disclaimer: "Stone meanings are traditional and cultural. Watch Inc makes no claim of any outcome. Each watch is energized as a ritual, recorded on its dated card.",

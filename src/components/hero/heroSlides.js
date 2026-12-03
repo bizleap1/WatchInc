@@ -14,8 +14,7 @@ export const HERO_SLIDES = [
         dialRangeLabel: "DIAL NO. 0001 — 0300 · LIMITED EDITION",
         sampleDialNo: "0147",
         discoverLabel: "DISCOVER OVERFLOW",
-        pricePlaceholder: "₹ {PRICE}",
-        moodySrc: "/watches/overflow/diagonal.webp",
+        moodySrc: "/watches/overflow/overflow.webp",
         frontSrc: "/watches/overflow/front.webp",
         filmSrc: "/videos/overflow.mp4",
         detailSpecs: {
@@ -38,8 +37,7 @@ export const HERO_SLIDES = [
         dialRangeLabel: "DIAL NO. 0001 — 0300 · LIMITED EDITION",
         sampleDialNo: "0082",
         discoverLabel: "DISCOVER CHERISH",
-        pricePlaceholder: "₹ {PRICE}",
-        moodySrc: "/watches/cherish/diagonal.webp",
+        moodySrc: "/watches/cherish/cherish.webp",
         frontSrc: "/watches/cherish/front.webp",
         filmSrc: "/videos/cherish.mp4",
         detailSpecs: {
@@ -62,8 +60,7 @@ export const HERO_SLIDES = [
         dialRangeLabel: "DIAL NO. 0001 — 0300 · LIMITED EDITION",
         sampleDialNo: "0219",
         discoverLabel: "DISCOVER HUSH",
-        pricePlaceholder: "₹ {PRICE}",
-        moodySrc: "/watches/hush/diagonal.webp",
+        moodySrc: "/watches/hush/hush.webp",
         frontSrc: "/watches/hush/front.webp",
         filmSrc: "/videos/hush.mp4",
         detailSpecs: {
@@ -86,8 +83,7 @@ export const HERO_SLIDES = [
         dialRangeLabel: "DIAL NO. 0001 — 0300 · LIMITED EDITION",
         sampleDialNo: "0014",
         discoverLabel: "DISCOVER ASCENT",
-        pricePlaceholder: "₹ {PRICE}",
-        moodySrc: "/watches/ascent/diagonal.webp",
+        moodySrc: "/watches/ascent/ascent.webp",
         frontSrc: "/watches/ascent/front.webp",
         filmSrc: "/videos/ascent.mp4",
         detailSpecs: {
@@ -110,8 +106,7 @@ export const HERO_SLIDES = [
         dialRangeLabel: "DIAL NO. 0001 — 0300 · LIMITED EDITION",
         sampleDialNo: "0173",
         discoverLabel: "DISCOVER WILDFIRE",
-        pricePlaceholder: "₹ {PRICE}",
-        moodySrc: "/watches/wildfire/diagonal.webp",
+        moodySrc: "/watches/wildfire/wildfire.webp",
         frontSrc: "/watches/wildfire/front.webp",
         filmSrc: "/videos/wildfire.mp4",
         detailSpecs: {
@@ -134,8 +129,7 @@ export const HERO_SLIDES = [
         dialRangeLabel: "DIAL NO. 0001 — 0300 · LIMITED EDITION",
         sampleDialNo: "0264",
         discoverLabel: "DISCOVER CADENCE",
-        pricePlaceholder: "₹ {PRICE}",
-        moodySrc: "/watches/cadence/diagonal.webp",
+        moodySrc: "/watches/cadence/cadence.webp",
         frontSrc: "/watches/cadence/front.webp",
         filmSrc: "/videos/cadence.mp4",
         detailSpecs: {

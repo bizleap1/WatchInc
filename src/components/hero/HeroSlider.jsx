@@ -2,18 +2,17 @@
 import React, { useEffect, useLayoutEffect, useRef, useState, useCallback } from "react";
 import Image from "next/image";
 import ProductStorySections from "@/components/product/ProductStorySections";
+import CollectionGridSection from "@/components/sections/CollectionGridSection";
 import { collection } from "@/data/collection";
 import gsap from "gsap";
 import { Flip } from "gsap/Flip";
 import { useGSAP } from "@gsap/react";
-import { ArrowLeft, Maximize2, ZoomIn, ZoomOut, RotateCw, Play, } from "lucide-react";
+import { ArrowLeft, Maximize2, ZoomIn, ZoomOut, RotateCw, } from "lucide-react";
 import { useStore } from "@/store/useStore";
 import { HERO_SLIDES } from "./heroSlides";
 import HeroSlideContent from "./HeroSlideContent";
 import WatchArtwork from "./WatchArtwork";
-import CircleActionButton from "./CircleActionButton";
 import ProductDetailDrawer from "./ProductDetailDrawer";
-import FilmOverlay from "./FilmOverlay";
 import PdpDialStage from "./PdpDialStage";
 // Left side of the open product page (site cream theme, slightly deeper than the right panel)
 const PDP_STAGE_BG = "#EADFCC";
@@ -37,7 +36,8 @@ export default function HeroSlider({ isReady = true, initialOpenId = null }) {
     const [activeSlot, setActiveSlot] = useState(0);
     const [isProductOpen, setIsProductOpen] = useState(false);
     const [isProductLayerActive, setIsProductLayerActive] = useState(false);
-    const [filmState, setFilmState] = useState({ open: false, origin: { x: 0, y: 0 } });
+    // Films were removed from this page; kept as a constant so the autoplay/keyboard checks stay unchanged.
+    const filmState = { open: false };
     const isCartOpen = useStore((s) => s.isCartOpen);
     const isWaitlistOpen = useStore((s) => s.isWaitlistOpen);
     const inspectedPiece = useStore((s) => s.inspectedPiece);
@@ -92,7 +92,7 @@ export default function HeroSlider({ isReady = true, initialOpenId = null }) {
     // Track film and overlay states in refs for zero-stale autoplay checks
     useEffect(() => {
         isFilmOpenRef.current = filmState.open;
-    }, [filmState.open]);
+    }, []);
     useEffect(() => {
         hasOverlayOpenRef.current = hasOverlayOpen;
     }, [hasOverlayOpen]);
@@ -541,7 +541,7 @@ export default function HeroSlider({ isReady = true, initialOpenId = null }) {
                 goNext();
             }
         }, AUTO_SLIDE_INTERVAL_MS);
-    }, [clearAutoTimer, isReady, isProductOpen, filmState.open, hasOverlayOpen, goNext]);
+    }, [clearAutoTimer, isReady, isProductOpen, hasOverlayOpen, goNext]);
     // Schedule/cancel timer whenever settled slide or pause states change
     useEffect(() => {
         scheduleAutoSlide();
@@ -832,7 +832,7 @@ export default function HeroSlider({ isReady = true, initialOpenId = null }) {
             cover = document.createElement("div");
             cover.id = "wi-deeplink-cover";
             cover.setAttribute("aria-hidden", "true");
-            cover.style.cssText = "position:fixed;inset:0;z-index:100000;background:#F6EFE4;pointer-events:none;opacity:1";
+            cover.style.cssText = "position:fixed;inset:0;z-index:100000;background:#F3ECE1;pointer-events:none;opacity:1";
             document.body.appendChild(cover);
             setTimeout(() => cover.remove(), 5000); // safety net
         }
@@ -1016,7 +1016,7 @@ export default function HeroSlider({ isReady = true, initialOpenId = null }) {
         };
         window.addEventListener("keydown", onKeyDown);
         return () => window.removeEventListener("keydown", onKeyDown);
-    }, [filmState.open, handleManualNext, handleManualPrev, handleCloseProduct]);
+    }, [handleManualNext, handleManualPrev, handleCloseProduct]);
     const handleWheel = (e) => {
         if (isProductOpenRef.current || isAnimatingRef.current || filmState.open)
             return;
@@ -1096,11 +1096,8 @@ export default function HeroSlider({ isReady = true, initialOpenId = null }) {
             });
         }
     });
-    const handleOpenFilm = useCallback((origin) => {
-        setFilmState({ open: true, origin });
-    }, []);
     const pinActive = isProductOpen && drawerExtra > 0;
-    return (<><div ref={pinWrapRef} style={pinActive ? { height: `calc(100vh + ${drawerExtra}px)` } : undefined}><section id="hero" ref={rootRef} onFocusCapture={handleHeroFocusCapture} onBlurCapture={handleHeroBlurCapture} aria-label="Watch Inc Collection Showcase" aria-roledescription="carousel" className={`${pinActive ? "md:sticky md:top-0" : "relative"} w-full h-screen pt-[64px] md:pt-[80px] bg-[#0A0A0B] text-[#F3EFE7] overflow-hidden select-none font-sans`}>
+    return (<><div ref={pinWrapRef} style={pinActive ? { height: `calc(100vh + ${drawerExtra}px)` } : undefined}><section id="hero" ref={rootRef} onFocusCapture={handleHeroFocusCapture} onBlurCapture={handleHeroBlurCapture} aria-label="Watch Inc Collection Showcase" aria-roledescription="carousel" className={`${pinActive ? "md:sticky md:top-0" : "relative"} w-full h-screen pt-[64px] md:pt-[80px] bg-[#F3ECE1] text-[#28251f] overflow-hidden select-none font-sans`}>
         {/* Preload next & previous slide images eagerly at quality 90 for seamless transitions */}
         <div className="fixed opacity-0 pointer-events-none -z-50 w-[45vw] h-[88vh] overflow-hidden" aria-hidden="true">
             <div className="relative w-full h-full">
@@ -1115,7 +1112,7 @@ export default function HeroSlider({ isReady = true, initialOpenId = null }) {
         </div>
 
         {/* STAGE BELOW NAV: calc(100vh - 64px) mobile / calc(100vh - 80px) desktop */}
-        <div ref={stageRef} onMouseEnter={handleStageMouseEnter} onMouseLeave={handleStageMouseLeave} onWheel={handleWheel} onTouchStart={handleTouchStart} onTouchCancel={handleTouchCancel} onTouchEnd={handleTouchEnd} className="relative w-full h-[calc(100vh-64px)] md:h-[calc(100vh-80px)] overflow-hidden bg-[#0A0A0B] touch-pan-y">
+        <div ref={stageRef} onMouseEnter={handleStageMouseEnter} onMouseLeave={handleStageMouseLeave} onWheel={handleWheel} onTouchStart={handleTouchStart} onTouchCancel={handleTouchCancel} onTouchEnd={handleTouchEnd} className="relative w-full h-[calc(100vh-64px)] md:h-[calc(100vh-80px)] overflow-hidden bg-[#F3ECE1] touch-pan-y">
             {/* RIGHT COLOUR PANEL (14vw desktop; expands on Discover/preview click; hidden when closed on mobile) */}
             <div ref={panelRef} onClick={() => {
                 if (!isProductOpenRef.current)
@@ -1174,7 +1171,7 @@ export default function HeroSlider({ isReady = true, initialOpenId = null }) {
                 zIndex: activeSlot === 0 ? 16 : 12,
                 visibility: activeSlot === 0 ? "visible" : "hidden",
             }} className="absolute inset-0 pointer-events-none">
-                <HeroSlideContent slide={HERO_SLIDES[slotSlides[0]]} priority={slotSlides[0] === 0} onOpenProduct={handleOpenProduct} onOpenFilm={handleOpenFilm} interactive={activeSlot === 0 && !isProductOpen} />
+                <HeroSlideContent slide={HERO_SLIDES[slotSlides[0]]} priority={slotSlides[0] === 0} onOpenProduct={handleOpenProduct} interactive={activeSlot === 0 && !isProductOpen} />
             </div>
 
             {/* PERSISTENT PING-PONG SLIDE SLOT 1 */}
@@ -1182,13 +1179,13 @@ export default function HeroSlider({ isReady = true, initialOpenId = null }) {
                 zIndex: activeSlot === 1 ? 16 : 12,
                 visibility: activeSlot === 1 ? "visible" : "hidden",
             }} className="absolute inset-0 pointer-events-none">
-                <HeroSlideContent slide={HERO_SLIDES[slotSlides[1]]} priority={false} onOpenProduct={handleOpenProduct} onOpenFilm={handleOpenFilm} interactive={activeSlot === 1 && !isProductOpen} />
+                <HeroSlideContent slide={HERO_SLIDES[slotSlides[1]]} priority={false} onOpenProduct={handleOpenProduct} interactive={activeSlot === 1 && !isProductOpen} />
             </div>
 
             {/* CURTAIN OVERLAY (sweeps slowly across entire stage during Next/Prev slide transitions) */}
             <div ref={curtainRef} aria-hidden="true" className="hidden absolute z-[24] pointer-events-none" />
 
-            {/* COLOURED AREA DETAIL CONTROLS (Left vertical tools, ← BACK, 64px Play Button) */}
+            {/* COLOURED AREA DETAIL CONTROLS (Left vertical tools, ← BACK) */}
             <div ref={detailControlsRef} aria-hidden={!isProductOpen} className="absolute inset-0 z-[28] opacity-0 pointer-events-none">
                 {/* Left vertical icon column (expand, zoom, rotate-360) */}
                 <div className={`hidden absolute left-4 md:left-[3vw] top-[23%] md:top-1/2 -translate-y-1/2 flex-col gap-3 ${isProductOpen ? "pointer-events-auto" : "pointer-events-none"}`}>
@@ -1215,30 +1212,14 @@ export default function HeroSlider({ isReady = true, initialOpenId = null }) {
                     <span>BACK</span>
                 </button>
 
-                {/* 64px Circle Play Button + "WATCH THE FILM" at right-centre of coloured area */}
-                <div className={`hidden flex-col items-center gap-3 absolute right-[calc(50vw+36px)] top-1/2 -translate-y-1/2 ${isProductOpen ? "pointer-events-auto" : "pointer-events-none"}`}>
-                    <CircleActionButton size={64} variant="dark" ariaLabel={`Watch detail film for ${currentSlide.titleLine1}`} onClick={(e) => {
-                        const rect = e.currentTarget.getBoundingClientRect();
-                        handleOpenFilm({
-                            x: rect.left + rect.width / 2,
-                            y: rect.top + rect.height / 2,
-                        });
-                    }}>
-                        <Play size={18} strokeWidth={1.5} className="translate-x-[1px] fill-current" />
-                    </CircleActionButton>
-                    <span className="font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-black/80">
-                        WATCH THE FILM
-                    </span>
-                </div>
             </div>
 
             {/* DETAILS PANEL (cream, right half on desktop / bottom sheet on mobile) */}
             <ProductDetailDrawer slide={currentSlide} drawerRef={detailDrawerRef} isOpen={isProductOpen} pinWrapRef={pinWrapRef} onExtraChange={setDrawerExtra} />
         </div>
 
-        {/* FULLSCREEN FILM OVERLAY (#0F3350, clip-path circle expand from play button) */}
-        <FilmOverlay slide={currentSlide} isOpen={filmState.open} origin={filmState.origin} onClose={() => setFilmState((prev) => ({ ...prev, open: false }))} />
     </section></div>
+        {!isProductOpen && <CollectionGridSection />}
         {isProductOpen && <ProductStorySections key={currentSlide.id} product={collection.find((piece) => piece.id === currentSlide.id)} />}
     </>);
 }
