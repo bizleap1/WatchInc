@@ -231,12 +231,13 @@ body {
     width: auto;
   }
 
+  /* Product page: smaller watch in the middle of the dial rings (czard.com/products/veni) */
   .hero-front-open {
-    left: calc(32.5vw - ((100vh - 80px) * 0.78 * 0.671) / 2);
+    left: calc(25vw - ((100vh - 80px) * 0.42 * 0.671) / 2);
     right: auto;
-    top: 11%;
+    top: 29%;
     bottom: auto;
-    height: 78%;
+    height: 42%;
     aspect-ratio: 1342 / 2000;
     width: auto;
   }
@@ -426,4 +427,3 @@ button:focus-visible .nav-underline-label::after {
     );
   }
 }
-

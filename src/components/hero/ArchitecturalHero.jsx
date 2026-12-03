@@ -15,6 +15,7 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useStore } from "@/store/useStore";
 import { getPieceById } from "@/data/collection";
 import dynamic from "next/dynamic";
@@ -278,7 +279,7 @@ let introShownThisLoad = false;
 /* ---------- Scroll-pinned watch worlds ---------- */
 export default function ArchitecturalHero() {
   const reduced = useReducedMotion();
-  const setInspectedPiece = useStore((s) => s.setInspectedPiece);
+  const router = useRouter();
   const setHeroWatchId = useStore((s) => s.setHeroWatchId);
   const sectionRef = useRef(null);
   const [index, setIndex] = useState(0);
@@ -425,9 +426,10 @@ export default function ArchitecturalHero() {
     };
   }, [introDone, finishIntro]);
 
+  // Discover → the watch's product page (/watch/<id>/), not the old black popup
   const discover = () => {
     const piece = getPieceById(watch.id);
-    if (piece) setInspectedPiece(piece);
+    if (piece) router.push(`/watch/${piece.id}/`);
   };
 
   // Decode spin frames for the current watch and its neighbours — only after the intro,

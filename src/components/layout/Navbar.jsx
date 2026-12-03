@@ -44,7 +44,9 @@ export default function Navbar() {
   const bagCount = cartItems.length || allocations.length;
   const isHomePage = pathname === "/";
   const isTransparent = isHomePage && !isScrolled && !mobileMenuOpen;
-  const isCream = isHomePage && isScrolled && !mobileMenuOpen;
+  // Product pages (/watch/<id>/) use the light cream navbar to match the czard-style product hero
+  const isProductPage = pathname.startsWith("/watch/");
+  const isCream = ((isHomePage && isScrolled) || isProductPage) && !mobileMenuOpen;
 
   const updateActiveSection = useCallback(() => {
     if (typeof window === "undefined") return;
@@ -234,11 +236,11 @@ export default function Navbar() {
     lenis?.start();
 
     if (link.id === "watches") {
-      if (pathname === "/watches") {
+      if (pathname === "/watches" || pathname === "/watches/") {
         scrollLockUntilRef.current = performance.now() + 1000;
         scrollTo(0, { force: true });
       } else {
-        router.push("/watches");
+        router.push("/watches/");
       }
       return;
     }
@@ -282,20 +284,18 @@ export default function Navbar() {
     <>
       <header
         aria-label="Primary navigation"
-        className={`wi-navbar ${isCream ? "wi-navbar--cream" : ""} fixed top-0 left-0 right-0 z-[40] h-[64px] md:h-[80px] font-sans transition-[background-color,border-color,backdrop-filter] duration-300 ${
-          isTransparent
+        className={`wi-navbar ${isCream ? "wi-navbar--cream" : ""} fixed top-0 left-0 right-0 z-[40] h-[64px] md:h-[80px] font-sans transition-[background-color,border-color,backdrop-filter] duration-300 ${isTransparent
             ? "bg-transparent border-b border-transparent"
             : isCream
               ? "bg-[#F3ECE1] border-b border-[#28251f]/10"
               : "bg-[#0A0A0B] border-b border-[#F3EFE7]/[0.08]"
-        }`}
+          }`}
       >
         {/* Subtle top hairline sheen (only visible when not in transparent mode) */}
         <div
           aria-hidden="true"
-          className={`absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#F3EFE7]/[0.08] to-transparent pointer-events-none transition-opacity duration-300 ${
-            isTransparent ? "opacity-0" : "opacity-100"
-          }`}
+          className={`absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#F3EFE7]/[0.08] to-transparent pointer-events-none transition-opacity duration-300 ${isTransparent ? "opacity-0" : "opacity-100"
+            }`}
         />
 
         <div className="w-full h-full px-5 md:px-[4vw] grid grid-cols-[1fr_auto_1fr] md:grid-cols-3 items-center">
@@ -333,11 +333,10 @@ export default function Navbar() {
                     type="button"
                     onClick={() => handleLinkClick(link)}
                     aria-current={isActive ? "location" : undefined}
-                    className={`nav-underline py-1 bg-transparent border-0 no-underline font-sans text-[11.5px] lg:text-[12px] font-normal uppercase tracking-[0.16em] transition-colors duration-250 motion-reduce:transition-none cursor-pointer whitespace-nowrap drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)] ${
-                      isActive
+                    className={`nav-underline py-1 bg-transparent border-0 no-underline font-sans text-[11.5px] lg:text-[12px] font-normal uppercase tracking-[0.16em] transition-colors duration-250 motion-reduce:transition-none cursor-pointer whitespace-nowrap drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)] ${isActive
                         ? "text-[#F3EFE7]"
                         : "text-[#F3EFE7]/80 [@media(hover:hover)]:hover:text-[#F3EFE7] focus-visible:text-[#F3EFE7]"
-                    }`}
+                      }`}
                   >
                     {link.label}
                   </button>
@@ -458,18 +457,16 @@ export default function Navbar() {
                         handleLinkClick(link);
                       }}
                       aria-current={isActive ? "location" : undefined}
-                      className={`flex items-center justify-between text-left no-underline font-sans text-[14px] uppercase tracking-[0.14em] py-4 border-b border-[#F3EFE7]/[0.08] transition-colors duration-200 motion-reduce:transition-none cursor-pointer ${
-                        isActive
+                      className={`flex items-center justify-between text-left no-underline font-sans text-[14px] uppercase tracking-[0.14em] py-4 border-b border-[#F3EFE7]/[0.08] transition-colors duration-200 motion-reduce:transition-none cursor-pointer ${isActive
                           ? "text-[#F3EFE7] font-medium"
                           : "text-[#F3EFE7]/75 [@media(hover:hover)]:hover:text-[#F3EFE7] focus-visible:text-[#F3EFE7]"
-                      }`}
+                        }`}
                     >
                       <span className="nav-underline-label py-0.5">{link.label}</span>
                       <span
                         aria-hidden="true"
-                        className={`w-1.5 h-1.5 rounded-full transition-opacity duration-200 motion-reduce:transition-none ${
-                          isActive ? "bg-[#F3EFE7] opacity-100" : "opacity-0"
-                        }`}
+                        className={`w-1.5 h-1.5 rounded-full transition-opacity duration-200 motion-reduce:transition-none ${isActive ? "bg-[#F3EFE7] opacity-100" : "opacity-0"
+                          }`}
                       />
                     </button>
                   );

@@ -22,5 +22,5 @@ export default function CollectionSlugPage({ params }) {
     if (!product) {
         notFound();
     }
-    redirect(`/watches?open=${product.id}`);
+    redirect(`/watch/${product.id}/`);
 }

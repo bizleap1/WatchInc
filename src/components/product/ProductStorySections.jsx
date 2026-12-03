@@ -1,39 +1,209 @@
 "use client";
-import { useEffect, useState } from "react";
+/**
+ * Sections below the product hero (czard.com/products/veni style):
+ *  1. Three tall images (full screen height, like czard)
+ *  2. Looping video banner (video per watch: src/data/films.js → PDP_BANNER_VIDEOS)
+ *  3. Stone story
+ *  4. "Beyond the design" spec table with the watch image
+ *  5. More watches (every watch except this one, as a carousel that clearly continues)
+ *  6. Final CTA
+ */
+import { useRef } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { Play } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { collection } from "@/data/collection";
-import { AVAILABLE_FILMS } from "@/data/films";
+import { PDP_BANNER_VIDEOS } from "@/data/films";
+import { getPdpStripImages } from "@/data/pdpImages";
 import { SITE_CONFIG } from "@/data/site-config";
 import { useStore } from "@/store/useStore";
-import styles from "./ProductStorySections.module.css";
+
+const CREAM = "#F6EFE4";
+const INK = "#1C1B1A";
+const MUTED = "#6F665A";
+const LINE = "rgba(28,27,26,0.12)";
+const SAND = "#EAE0D1";
+
+function Eyebrow({ children, color = MUTED }) {
+  return (
+    <p className="m-0 font-sans uppercase text-[11px] tracking-[0.28em]" style={{ color }}>
+      {children}
+    </p>
+  );
+}
 
 export default function ProductStorySections({ product }) {
   const openWaitlist = useStore((state) => state.openWaitlist);
-  const [showFilm, setShowFilm] = useState(false);
-  const otherPieces = collection.filter((item) => item.id !== product.id);
+  const railRef = useRef(null);
+  if (!product) return null;
+
   const join = () => openWaitlist(product.id);
-  useEffect(() => {
-    setShowFilm(false);
-  }, [product.id]);
-  return <div className={styles.page} style={{ paddingTop: 0, paddingBottom: 0 }}>
-    <section className={styles.story} aria-labelledby="stone-story"><div className={styles.texture}><Image src={product.images.dialMacro} alt={`${product.stone} natural mineral texture`} fill sizes="(max-width: 900px) 100vw, 55vw" className={styles.cover} /></div><div className={styles.editorialCopy}><p className={styles.eyebrow}>THE STONE, UP CLOSE</p><h2 id="stone-story" className="font-serif">Nature never<br />repeats itself.</h2><p>{product.mineralDetails?.veiningDescription}. Each natural stone carries its own variations in tone and pattern.</p><p className={`${styles.quote} font-serif`}>{product.line || product.intention}</p><small>Stone meanings belong to cultural and crystal traditions.</small></div></section>
+  const poster = `/videos/${product.id}-poster.jpg`;
+  const bannerVideo = PDP_BANNER_VIDEOS[product.id];
+  const watchImage = `/watches/${product.id}/${product.id}.webp`;
+  const stone = product.stone.toLowerCase();
+  const others = collection.filter((p) => p.id !== product.id);
 
-    {AVAILABLE_FILMS.includes(product.id) && <section className={styles.film} aria-labelledby="film-title"><div className={styles.sectionHeading}><p className={styles.eyebrow}>IN MOTION</p><h2 id="film-title" className="font-serif">A closer look at {product.name}.</h2></div>{showFilm ? <video key={product.id} className={styles.video} controls autoPlay playsInline preload="metadata" poster={`/videos/${product.id}-poster.jpg`} src={`/videos/${product.id}.mp4`} /> : <button className={styles.filmPoster} onClick={() => setShowFilm(true)} type="button" aria-label={`Play the ${product.name} film`}><Image src={product.images.moody} alt="" fill sizes="100vw" className={styles.contain} /><span><Play size={20} fill="currentColor" /> Watch the film</span></button>}</section>}
+  // Images for this section are set in src/data/pdpImages.js
+  const stripAlts = [`${product.name} close-up`, `${product.name} being finished by hand`, `${product.name} on the wrist`];
+  const strip = getPdpStripImages(product).map((img, i) => ({ ...img, alt: stripAlts[i] }));
 
-    <section className={styles.details} aria-labelledby="details-title"><div className={styles.sectionHeading}><p className={styles.eyebrow}>LOOK A LITTLE CLOSER</p><h2 id="details-title" className="font-serif">Details worth noticing.</h2></div><div className={styles.detailGrid}>{[
-      { title: "The dial", src: product.images.dialMacro, copy: `Natural ${product.stone.toLowerCase()}, with a pattern individual to the stone.`, contain: false },
-      { title: "The silhouette", src: product.images.moody, copy: "A 38mm case, viewed from a different perspective.", contain: true },
-      { title: "The bracelet", src: product.images.front, copy: "A metal bracelet that completes the timepiece.", contain: true },
-    ].map((item) => <article key={item.title}><div className={styles.detailImage}><Image src={item.src} alt={`${product.name} — ${item.title}`} fill sizes="(max-width: 600px) 86vw, 33vw" className={item.contain ? styles.contain : styles.cover} /></div><h3 className="font-serif">{item.title}</h3><p>{item.copy}</p></article>)}</div></section>
+  const specRows = [
+    ["Model", `${product.name} — ${product.stone}`],
+    ["Case", "38mm brushed stainless steel"],
+    ["Dial", `Natural ${stone}, no two alike`],
+    ["Mineral", product.mineralDetails?.mineralogy],
+    ["Structure", product.mineralDetails?.growthStructure],
+    ["Numbering", product.dialNumberRange],
+    ["Edition", SITE_CONFIG.editionLabel],
+    ["Bracelet", "Stainless steel"],
+    ["Ritual", "Performed before dispatch"],
+    ["Optional add-on", "Selenite resting plate"],
+  ].filter(([, v]) => v);
 
-    <section className={styles.ritual} aria-labelledby="ritual-title"><p className={styles.eyebrow}>THE RITUAL BEFORE THE JOURNEY</p><h2 id="ritual-title" className="font-serif">More than a moment.<br /><em>A personal tradition.</em></h2><p>Before your watch leaves us, its stone is energized as a ritual. The accompanying record keeps that moment with your timepiece.</p><Link href="/#ritual">Discover the ritual</Link></section>
+  const scrollRail = (dir) => {
+    const rail = railRef.current;
+    if (!rail) return;
+    const card = rail.querySelector("[data-card]");
+    const step = card ? card.getBoundingClientRect().width + 16 : rail.clientWidth * 0.8;
+    rail.scrollBy({ left: dir * step, behavior: "smooth" });
+  };
 
-    <section className={styles.specifications} aria-labelledby="specs-title"><div><p className={styles.eyebrow}>THE ESSENTIALS</p><h2 id="specs-title" className="font-serif">The watch,<br />in detail.</h2></div><dl>{[["Model", product.name], ["Case diameter", "38mm"], ["Dial", product.stone], ["Bracelet", "Metal bracelet"], ["Ritual", "Performed before dispatch"], ["Optional add-on", "Selenite resting plate"]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section>
+  return (
+    <div style={{ backgroundColor: CREAM, color: INK }}>
+      {/* ===== 1. THREE TALL IMAGES (czard size: full screen height) ===== */}
+      <section aria-label={`${product.name} gallery`} className="grid grid-cols-1 md:grid-cols-3 gap-2 px-2 pt-2">
+        {strip.map((img) => (
+          <div key={img.src} className="relative w-full aspect-[4/5] md:aspect-auto md:h-[100svh] md:min-h-[560px] overflow-hidden" style={{ backgroundColor: img.contain ? SAND : "#222" }}>
+            <Image src={img.src} alt={img.alt} fill sizes="(max-width: 768px) 100vw, 33vw" className={img.contain ? "object-contain p-[8%]" : "object-cover"} />
+          </div>
+        ))}
+      </section>
 
-    <section className={styles.box} aria-labelledby="box-title"><div className={styles.boxImage}><Image src={SITE_CONFIG.images.presentationBox} alt="Watch Inc presentation box" fill sizes="(max-width: 900px) 100vw, 55vw" className={styles.contain} /></div><div className={styles.editorialCopy}><p className={styles.eyebrow}>IN THE BOX</p><h2 id="box-title" className="font-serif">The beginning<br />of your ritual.</h2><ul><li>Your {product.name} timepiece</li><li>Watch Inc presentation box</li><li>The accompanying ritual record</li></ul><p className={styles.small}>Selenite resting plate is an optional add-on at checkout.</p><button type="button" onClick={join} className={styles.textButton}>Join the Waitlist</button></div></section>
+      {/* ===== 2. VIDEO BANNER (czard's looping video frame) ===== */}
+      {bannerVideo && (
+        <section aria-label={`${product.name} film`} className="px-2 pt-2">
+          <div className="relative w-full aspect-[16/9] md:aspect-[2.6/1] overflow-hidden bg-black">
+            <video
+              key={bannerVideo}
+              className="absolute inset-0 w-full h-full object-cover"
+              src={bannerVideo}
+              poster={bannerVideo.replace(".mp4", "-poster.jpg")}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              aria-hidden="true"
+            />
+          </div>
+        </section>
+      )}
 
-    <section className={styles.related} aria-labelledby="related-title"><div className={styles.relatedHeading}><div><p className={styles.eyebrow}>ANOTHER STONE, ANOTHER STORY</p><h2 id="related-title" className="font-serif">Find what speaks to you.</h2></div><Link href="/watches">Explore the collection</Link></div><div className={styles.relatedGrid}>{otherPieces.map((other) => <Link href={`/watch/${other.id}`} key={other.id} className={styles.relatedCard}><div><Image src={other.images.front} alt={`${other.name}, ${other.stone} watch`} fill sizes="(max-width: 600px) 68vw, 20vw" className={styles.contain} /></div><small>{other.stone}</small><h3 className="font-serif">{other.name}</h3></Link>)}</div></section>
-  </div>;
+      {/* ===== 3. STONE STORY ===== */}
+      <section aria-labelledby="pdp-story" className="pt-16 md:pt-24">
+        <div className="text-center px-6">
+          <Eyebrow>The stone</Eyebrow>
+          <h2 id="pdp-story" className="mt-3 mb-10 font-serif font-normal uppercase text-[clamp(32px,4.6vw,66px)] leading-[1.05]">
+            What <span className="italic">{product.stone}</span> has meant,
+            <br className="hidden md:block" /> for a very long time.
+          </h2>
+        </div>
+        <div className="relative w-full min-h-[70svh] flex items-center justify-center overflow-hidden">
+          <Image src={product.images.dialMacro} alt={`${product.stone} natural mineral texture`} fill sizes="100vw" className="object-cover" />
+          <div className="absolute inset-0" style={{ background: "rgba(20,16,12,0.62)" }} />
+          <div className="relative max-w-[820px] px-6 py-20 text-center" style={{ color: CREAM }}>
+            <p className="m-0 font-serif text-[clamp(22px,2.6vw,36px)] leading-[1.4]">{product.line || product.intention}</p>
+            <p className="mt-6 mb-0 text-[15px] leading-[1.7] opacity-85">
+              {product.mineralDetails?.growthStructure}. {product.mineralDetails?.veiningDescription}. Each dial is cut from its own piece of stone,
+              so the one on your wrist is the only one like it.
+            </p>
+            <p className="mt-8 mb-0 font-sans uppercase text-[11px] tracking-[0.28em] opacity-70">Stone meanings belong to cultural and crystal traditions.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== 4. BEYOND THE DESIGN ===== */}
+      <section aria-labelledby="pdp-specs" className="grid grid-cols-1 md:grid-cols-2 gap-10 px-4 md:px-6 pt-20 md:pt-28">
+        <div className="relative aspect-[4/5] md:aspect-auto md:min-h-[620px] overflow-hidden" style={{ backgroundColor: SAND }}>
+          <Image src={watchImage} alt={`${product.name} watch`} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-contain p-[8%]" />
+        </div>
+        <div className="md:self-center">
+          <Eyebrow>Specifications</Eyebrow>
+          <h2 id="pdp-specs" className="mt-3 mb-8 font-serif font-normal uppercase text-[clamp(30px,3.6vw,52px)] leading-none">
+            Beyond the design.
+          </h2>
+          <dl className="m-0">
+            {specRows.map(([k, v]) => (
+              <div key={k} className="grid grid-cols-[140px_1fr] gap-4 py-3 border-b" style={{ borderColor: LINE }}>
+                <dt className="font-sans uppercase text-[11px] tracking-[0.2em]" style={{ color: MUTED }}>{k}</dt>
+                <dd className="m-0 text-[14px]">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      {/* ===== 5. MORE WATCHES (all except this one — cards run off the edge to show there is more) ===== */}
+      <section aria-labelledby="pdp-more" className="pt-20 md:pt-28">
+        <div className="flex items-end justify-between gap-6 px-4 md:px-6 mb-8">
+          <div>
+            <Eyebrow>More from the collection</Eyebrow>
+            <h2 id="pdp-more" className="mt-3 mb-0 font-serif font-normal uppercase text-[clamp(30px,4vw,56px)] leading-[1.05]">
+              {others.length} more stones, <span className="italic">{others.length} more stories</span>.
+            </h2>
+          </div>
+          <div className="hidden md:flex items-center gap-3 shrink-0">
+            <button type="button" onClick={() => scrollRail(-1)} aria-label="Previous watches" className="w-11 h-11 rounded-full border flex items-center justify-center hover:bg-black hover:text-white transition-colors cursor-pointer" style={{ borderColor: "rgba(28,27,26,0.3)" }}>
+              <ArrowLeft size={16} strokeWidth={1.5} />
+            </button>
+            <button type="button" onClick={() => scrollRail(1)} aria-label="More watches" className="w-11 h-11 rounded-full border flex items-center justify-center hover:bg-black hover:text-white transition-colors cursor-pointer" style={{ borderColor: "rgba(28,27,26,0.3)" }}>
+              <ArrowRight size={16} strokeWidth={1.5} />
+            </button>
+          </div>
+        </div>
+        <div
+          ref={railRef}
+          data-lenis-prevent-wheel
+          className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pl-4 md:pl-6 pr-4 md:pr-6 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {others.map((p) => (
+            // plain <a>: full load of /watch/<id>/ opens that watch's product page
+            <a
+              key={p.id}
+              data-card
+              href={`/watch/${p.id}/`}
+              className="group shrink-0 snap-start w-[78vw] sm:w-[46vw] md:w-[30vw] lg:w-[27vw] block"
+            >
+              <div className="relative aspect-[4/5] overflow-hidden" style={{ backgroundColor: `${p.colors?.accent || "#B58E4A"}26` }}>
+                <Image src={`/watches/${p.id}/${p.id}.webp`} alt={`${p.name} — ${p.stone}`} fill sizes="(max-width: 768px) 78vw, 28vw" className="object-contain p-[10%] transition-transform duration-700 group-hover:scale-[1.04]" />
+                <span className="absolute left-4 top-4 font-sans uppercase text-[10px] tracking-[0.24em]" style={{ color: MUTED }}>{p.stone}</span>
+              </div>
+              <div className="mt-4 flex items-baseline justify-between gap-4">
+                <p className="m-0 font-serif italic text-[28px] leading-none">{p.name}</p>
+                <span className="font-sans uppercase text-[11px] tracking-[0.18em] border-b border-current pb-[2px] transition-opacity group-hover:opacity-60">View</span>
+              </div>
+              <p className="mt-2 mb-0 text-[14px]" style={{ color: MUTED }}>{p.intention}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      {/* ===== 6. FINAL CTA ===== */}
+      <section className="px-4 md:px-6 pt-20 md:pt-28 pb-24 text-center">
+        <Eyebrow>{product.dialNumberRange}</Eyebrow>
+        <h2 className="mt-4 mb-0 font-serif italic font-normal text-[clamp(40px,6vw,88px)] leading-none">{product.intention}</h2>
+        <button
+          type="button"
+          onClick={join}
+          className="mt-10 px-12 py-4 font-sans font-semibold uppercase text-[12px] tracking-[0.2em] transition-opacity hover:opacity-90 cursor-pointer"
+          style={{ backgroundColor: INK, color: CREAM }}
+        >
+          Join the waitlist
+        </button>
+        <p className="mt-8 mx-auto mb-0 max-w-[560px] text-[12px] leading-[1.6]" style={{ color: MUTED }}>
+          {SITE_CONFIG.disclaimer}
+        </p>
+      </section>
+    </div>
+  );
 }

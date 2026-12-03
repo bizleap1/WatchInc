@@ -14,13 +14,24 @@ import WatchArtwork from "./WatchArtwork";
 import CircleActionButton from "./CircleActionButton";
 import ProductDetailDrawer from "./ProductDetailDrawer";
 import FilmOverlay from "./FilmOverlay";
+import PdpDialStage from "./PdpDialStage";
+// Left side of the open product page (site cream theme, slightly deeper than the right panel)
+const PDP_STAGE_BG = "#EADFCC";
 if (typeof window !== "undefined") {
     gsap.registerPlugin(Flip, useGSAP);
 }
 const AUTO_SLIDE_INTERVAL_MS = 1500;
 // Layout effect in the browser (runs before paint), plain effect on the server.
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
-export default function HeroSlider({ isReady = true }) {
+// /watch/<id>/ -> "<id>"  (also accepts the old /watches?open=<id> links)
+function watchIdFromUrl() {
+    if (typeof window === "undefined") return null;
+    const m = window.location.pathname.match(/^\/watch\/([^/]+)\/?$/);
+    if (m) return m[1];
+    return new URLSearchParams(window.location.search).get("open");
+}
+
+export default function HeroSlider({ isReady = true, initialOpenId = null }) {
     // Ping-pong dual slots for both main slide & right front watch (zero DOM swap -> zero flicker!)
     const [slotSlides, setSlotSlides] = useState([0, 1]);
     const [activeSlot, setActiveSlot] = useState(0);
@@ -46,6 +57,11 @@ export default function HeroSlider({ isReady = true }) {
     const frontInner1Ref = useRef(null);
     const curtainRef = useRef(null);
     const detailDrawerRef = useRef(null);
+    // Desktop PDP: the hero stays sticky (left side) while the page scroll moves the right-hand
+    // details up — like czard.com/products/veni. `drawerExtra` = how much taller the details are
+    // than the screen; the wrapper gets that much extra height so the page can scroll through it.
+    const pinWrapRef = useRef(null);
+    const [drawerExtra, setDrawerExtra] = useState(0);
     const detailControlsRef = useRef(null);
     const activeSlotRef = useRef(0);
     const activeIndexRef = useRef(0);
@@ -620,11 +636,11 @@ export default function HeroSlider({ isReady = true }) {
         if (pushHistory && typeof window !== "undefined") {
             const slide = HERO_SLIDES[activeIndexRef.current];
             if (open) {
-                // Keep the visitor on /watches so a refresh re-opens this drawer (not the old /watch/[id] page)
-                window.history.pushState({ heroProductOpen: true, watchId: slide.id }, "", `/watches?open=${slide.id}`);
+                // Clean product URL: /watch/<id>/ is a real static page, so refresh/share open this same view
+                window.history.pushState({ heroProductOpen: true, watchId: slide.id }, "", `/watch/${slide.id}/`);
             }
-            else if (new URLSearchParams(window.location.search).has("open")) {
-                window.history.pushState({ heroProductOpen: false }, "", "/watches");
+            else if (watchIdFromUrl()) {
+                window.history.pushState({ heroProductOpen: false }, "", "/watches/");
             }
         }
         const mobile = isMobileViewport();
@@ -675,7 +691,7 @@ export default function HeroSlider({ isReady = true }) {
             if (chevronEl) {
                 tl.to(chevronEl, { opacity: 0, duration: 0.25, ease: "power2.out" }, 0);
             }
-            // 2. Expand colour panel: desktop 14vw right:0 -> 65vw right:35vw; mobile 0 -> top 46%
+            // 2. Expand colour panel: desktop 14vw right:0 -> 50vw right:50vw; mobile 0 -> top 46%
             if (mobile) {
                 gsap.set(panelEl, { top: 0, bottom: "auto", width: "100%", height: 0, zIndex: 25 });
                 tl.to(panelEl, {
@@ -685,10 +701,13 @@ export default function HeroSlider({ isReady = true }) {
                 }, 0);
             }
             else {
+                // Product page is a 50/50 split (czard.com/products/veni). The left side turns from the
+                // watch's colour to the site's cream theme while it widens.
                 tl.to(panelEl, {
-                    width: "65vw",
-                    right: "35vw",
+                    width: "50vw",
+                    right: "50vw",
                     zIndex: 25,
+                    backgroundColor: PDP_STAGE_BG,
                     duration,
                     ease,
                 }, 0);
@@ -750,6 +769,7 @@ export default function HeroSlider({ isReady = true }) {
                 tl.to(panelEl, {
                     width: "14vw",
                     right: 0,
+                    backgroundColor: HERO_SLIDES[activeIndexRef.current].panelColor,
                     duration,
                     ease,
                 }, 0);
@@ -779,7 +799,7 @@ export default function HeroSlider({ isReady = true }) {
         animateProductState(false, true);
         scheduleAutoSlide();
     }, [animateProductState, scheduleAutoSlide]);
-    // Deep link: /watches?open=<watch id> (from the homepage "Pick your stone" film, a refresh,
+    // Deep link: /watch/<watch id>/ (or the old /watches?open=<watch id>) (from the homepage "Pick your stone" film, a refresh,
     // a shared link, or the old /watch/<id> URL which now redirects here).
     // A black cover hides the page while the intro and the drawer animations run at 10x speed,
     // then fades away, so the visitor lands straight on the open detail drawer.
@@ -787,7 +807,7 @@ export default function HeroSlider({ isReady = true }) {
     const pendingOpenRef = useRef(undefined);
     useIsoLayoutEffect(() => {
         if (pendingOpenRef.current === undefined) {
-            pendingOpenRef.current = new URLSearchParams(window.location.search).get("open");
+            pendingOpenRef.current = initialOpenId || watchIdFromUrl();
         }
         const id = pendingOpenRef.current;
         if (!id)
@@ -798,12 +818,21 @@ export default function HeroSlider({ isReady = true }) {
             return;
         }
         // Reuse the cover left by the homepage film, or put one up now (refresh / shared link).
-        let cover = document.getElementById("wi-deeplink-cover");
+        // Prefer the film cover left by the homepage "Pick your stone" (it wipes away nicely);
+        // if there is one, the page's own cream cover isn't needed.
+        const allCovers = Array.from(document.querySelectorAll("#wi-deeplink-cover"));
+        const filmCover = allCovers.find((el) => el.dataset.pdpCover !== "true");
+        const pageCover = allCovers.find((el) => el.dataset.pdpCover === "true");
+        if (filmCover && pageCover) pageCover.style.display = "none";
+        let cover = filmCover || pageCover || null;
+        // Our own cover (Discover click, refresh, shared link) is the product page's cream, not black,
+        // so the visitor sees no black flash — it simply fades into the open product page.
+        const ownCover = !cover || cover.dataset.pdpCover === "true";
         if (!cover) {
             cover = document.createElement("div");
             cover.id = "wi-deeplink-cover";
             cover.setAttribute("aria-hidden", "true");
-            cover.style.cssText = "position:fixed;inset:0;z-index:100000;background:#0A0A0B;pointer-events:none;clip-path:inset(0 0 0 0)";
+            cover.style.cssText = "position:fixed;inset:0;z-index:100000;background:#F6EFE4;pointer-events:none;opacity:1";
             document.body.appendChild(cover);
             setTimeout(() => cover.remove(), 5000); // safety net
         }
@@ -824,6 +853,17 @@ export default function HeroSlider({ isReady = true }) {
             revealed = true;
             pendingOpenRef.current = null;
             gsap.globalTimeline.timeScale(1);
+            if (ownCover) {
+                // Plain cream cover: a quick fade straight into the product page
+                cover.style.transition = "opacity 0.45s ease";
+                cover.style.opacity = "0";
+                // The /watch/<id>/ page renders this cover itself (React owns it): hide it, don't remove it
+                setTimeout(() => {
+                    if (cover.dataset.pdpCover === "true") cover.style.display = "none";
+                    else cover.remove();
+                }, 500);
+                return;
+            }
             // Wipe the cover (the film's last frame) away, revealing the product page from the
             // left side first, like the drawer does on this page.
             cover.style.clipPath = "inset(0 0 0 0)";
@@ -844,7 +884,7 @@ export default function HeroSlider({ isReady = true }) {
             }
             // Ask the drawer to open as soon as nothing else is animating (the intro is done).
             if (!open && !busy && waited > 250)
-                animateProductState(true, false); // URL is already /watches?open=<id>
+                animateProductState(true, false); // URL is already /watch/<id>/
             if (waited > 4000) {
                 reveal(); // give up gracefully, never leave the screen black
                 return;
@@ -861,8 +901,8 @@ export default function HeroSlider({ isReady = true }) {
     // Browser Back / Forward support for /watch/[id] shallow route
     useEffect(() => {
         const onPopState = () => {
-            const id = new URLSearchParams(window.location.search).get("open");
-            if (window.location.pathname === "/watches" && id) {
+            const id = watchIdFromUrl();
+            if (id) {
                 const idx = HERO_SLIDES.findIndex((s) => s.id === id);
                 if (idx >= 0 && idx !== activeIndexRef.current) {
                     activeIndexRef.current = idx;
@@ -1059,7 +1099,8 @@ export default function HeroSlider({ isReady = true }) {
     const handleOpenFilm = useCallback((origin) => {
         setFilmState({ open: true, origin });
     }, []);
-    return (<><section id="hero" ref={rootRef} onFocusCapture={handleHeroFocusCapture} onBlurCapture={handleHeroBlurCapture} aria-label="Watch Inc Collection Showcase" aria-roledescription="carousel" className="relative w-full h-screen pt-[64px] md:pt-[80px] bg-[#0A0A0B] text-[#F3EFE7] overflow-hidden select-none font-sans">
+    const pinActive = isProductOpen && drawerExtra > 0;
+    return (<><div ref={pinWrapRef} style={pinActive ? { height: `calc(100vh + ${drawerExtra}px)` } : undefined}><section id="hero" ref={rootRef} onFocusCapture={handleHeroFocusCapture} onBlurCapture={handleHeroBlurCapture} aria-label="Watch Inc Collection Showcase" aria-roledescription="carousel" className={`${pinActive ? "md:sticky md:top-0" : "relative"} w-full h-screen pt-[64px] md:pt-[80px] bg-[#0A0A0B] text-[#F3EFE7] overflow-hidden select-none font-sans`}>
         {/* Preload next & previous slide images eagerly at quality 90 for seamless transitions */}
         <div className="fixed opacity-0 pointer-events-none -z-50 w-[45vw] h-[88vh] overflow-hidden" aria-hidden="true">
             <div className="relative w-full h-full">
@@ -1080,6 +1121,9 @@ export default function HeroSlider({ isReady = true }) {
                 if (!isProductOpenRef.current)
                     handleManualNext();
             }} onMouseEnter={handlePanelEnter} onMouseLeave={handlePanelLeave} style={{ backgroundColor: currentSlide.panelColor }} className="group/panel absolute z-[14] right-0 top-0 w-full md:w-[14vw] h-0 md:h-full cursor-pointer overflow-hidden" />
+
+            {/* Product page left side (czard style): gradient background + turning dial rings, under the watch */}
+            <PdpDialStage isOpen={isProductOpen} />
 
             {/* PERSISTENT PING-PONG FRONT-ON WATCH SLOT 0 (zero unmount -> zero post-slide flicker!) */}
             <div ref={frontBox0Ref} aria-hidden={activeSlot !== 0} style={{
@@ -1147,7 +1191,7 @@ export default function HeroSlider({ isReady = true }) {
             {/* COLOURED AREA DETAIL CONTROLS (Left vertical tools, ← BACK, 64px Play Button) */}
             <div ref={detailControlsRef} aria-hidden={!isProductOpen} className="absolute inset-0 z-[28] opacity-0 pointer-events-none">
                 {/* Left vertical icon column (expand, zoom, rotate-360) */}
-                <div className={`absolute left-4 md:left-[3vw] top-[23%] md:top-1/2 -translate-y-1/2 flex flex-col gap-3 ${isProductOpen ? "pointer-events-auto" : "pointer-events-none"}`}>
+                <div className={`hidden absolute left-4 md:left-[3vw] top-[23%] md:top-1/2 -translate-y-1/2 flex-col gap-3 ${isProductOpen ? "pointer-events-auto" : "pointer-events-none"}`}>
                     <button type="button" onClick={handleToggleExpand} aria-label="Expand timepiece view" className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${isExpandedView
                         ? "bg-black text-white border-black"
                         : "border-black/25 text-black/85 hover:bg-black hover:text-white"}`}>
@@ -1166,13 +1210,13 @@ export default function HeroSlider({ isReady = true }) {
                 </div>
 
                 {/* ← BACK at top-right of coloured area */}
-                <button type="button" onClick={handleCloseProduct} className={`absolute top-5 right-5 md:top-[28px] md:right-[calc(35vw+32px)] flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.14em] text-black hover:opacity-65 transition-opacity cursor-pointer ${isProductOpen ? "pointer-events-auto" : "pointer-events-none"}`}>
+                <button type="button" onClick={handleCloseProduct} className={`absolute top-5 right-5 md:top-[28px] md:right-[calc(50vw+32px)] flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.14em] text-black hover:opacity-65 transition-opacity cursor-pointer ${isProductOpen ? "pointer-events-auto" : "pointer-events-none"}`}>
                     <ArrowLeft size={14} strokeWidth={1.5} />
                     <span>BACK</span>
                 </button>
 
                 {/* 64px Circle Play Button + "WATCH THE FILM" at right-centre of coloured area */}
-                <div className={`hidden md:flex flex-col items-center gap-3 absolute right-[calc(35vw+36px)] top-1/2 -translate-y-1/2 ${isProductOpen ? "pointer-events-auto" : "pointer-events-none"}`}>
+                <div className={`hidden flex-col items-center gap-3 absolute right-[calc(50vw+36px)] top-1/2 -translate-y-1/2 ${isProductOpen ? "pointer-events-auto" : "pointer-events-none"}`}>
                     <CircleActionButton size={64} variant="dark" ariaLabel={`Watch detail film for ${currentSlide.titleLine1}`} onClick={(e) => {
                         const rect = e.currentTarget.getBoundingClientRect();
                         handleOpenFilm({
@@ -1188,13 +1232,13 @@ export default function HeroSlider({ isReady = true }) {
                 </div>
             </div>
 
-            {/* WHITE DETAILS PANEL (#FFFFFF, width 35vw desktop / bottom sheet mobile) */}
-            <ProductDetailDrawer slide={currentSlide} drawerRef={detailDrawerRef} isOpen={isProductOpen} />
+            {/* DETAILS PANEL (cream, right half on desktop / bottom sheet on mobile) */}
+            <ProductDetailDrawer slide={currentSlide} drawerRef={detailDrawerRef} isOpen={isProductOpen} pinWrapRef={pinWrapRef} onExtraChange={setDrawerExtra} />
         </div>
 
         {/* FULLSCREEN FILM OVERLAY (#0F3350, clip-path circle expand from play button) */}
         <FilmOverlay slide={currentSlide} isOpen={filmState.open} origin={filmState.origin} onClose={() => setFilmState((prev) => ({ ...prev, open: false }))} />
-    </section>
-      {isProductOpen && <ProductStorySections key={currentSlide.id} product={collection.find((piece) => piece.id === currentSlide.id)} />}
+    </section></div>
+        {isProductOpen && <ProductStorySections key={currentSlide.id} product={collection.find((piece) => piece.id === currentSlide.id)} />}
     </>);
 }

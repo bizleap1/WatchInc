@@ -16,7 +16,7 @@
  * - Click (like lecrec): the chosen stone glows and sends out light rings while the rest fade
  *   (0.5s), then a circle "burns" open from the stone to a full-screen film of that watch
  *   (0.8s), the film plays (4s the first time in a visit, 0.7s after that), then /watches opens on that watch with its side detail
- *   drawer already sliding open (HeroSlider reads ?open=<id>). ~4.3s before the page changes.
+ *   drawer already sliding open (HeroSlider opens /watch/<id>/). ~4.3s before the page changes.
  *   Clicking the film or pressing Esc skips straight to the product page.
  *   Film = `video` below if set (e.g. "/videos/overflow.mp4", made in Google Flow / Veo, cropped to
  *   remove the watermark, 1280x720, no audio, ~1 MB); otherwise the watch's own
@@ -792,7 +792,7 @@ export default function PickStoneSection() {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
     if (chosen) return;
-    const href = `/watches?open=${stone.id}`;
+    const href = `/watch/${stone.id}/`;
     router.prefetch(href);
     preloadSpin(stone);
 
@@ -873,7 +873,7 @@ export default function PickStoneSection() {
               }}
             >
               <Link
-                href={`/watches?open=${s.id}`}
+                href={`/watch/${s.id}/`}
                 aria-label={`${s.name}, ${s.stone}. ${s.wornFor}`}
                 className="pick-stone__link block w-full h-full rounded-full"
                 onClick={(e) => choose(e, s)}

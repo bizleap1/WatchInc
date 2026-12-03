@@ -1,134 +1,175 @@
 "use client";
-import React, { useState } from "react";
-import { Heart, Share2, SlidersHorizontal, FileText, Sparkles, Shield, Package, Check, ChevronDown, } from "lucide-react";
+/**
+ * Product info panel on the right of the watch (czard.com/products/veni style):
+ * eyebrow → italic name → one line → ✓ spec checklist → six-stone switcher → price → waitlist CTA.
+ * Position, size, refs and [data-detail-stagger] are unchanged so HeroSlider's open/close animation still works.
+ */
+import React, { useEffect, useRef, useState } from "react";
+import { Check, Share2 } from "lucide-react";
 import { useStore } from "@/store/useStore";
-import { getPractitionerName } from "@/data/site-config";
-export default function ProductDetailDrawer({ slide, drawerRef, isOpen, }) {
-  const [wishlisted, setWishlisted] = useState(false);
+import { collection } from "@/data/collection";
+import { SITE_CONFIG } from "@/data/site-config";
+
+const CREAM = "#F6EFE4";
+const INK = "#1C1B1A";
+const MUTED = "#6F665A";
+
+function Tick() {
+  return (
+    <span className="shrink-0 w-[18px] h-[18px] rounded-full flex items-center justify-center" style={{ backgroundColor: "#5B4A2E" }}>
+      <Check size={11} strokeWidth={3} color={CREAM} />
+    </span>
+  );
+}
+
+export default function ProductDetailDrawer({ slide, drawerRef, isOpen, pinWrapRef, onExtraChange }) {
+  const contentRef = useRef(null);
+
+  // Desktop: no scroll box inside the panel. The panel content moves up with the PAGE scroll while
+  // the watch on the left stays sticky (HeroSlider gives its wrapper the extra height we report).
+  useEffect(() => {
+    const drawer = drawerRef?.current;
+    const content = contentRef.current;
+    if (!drawer || !content) return;
+    const desktop = window.matchMedia("(min-width: 768px)");
+    let extra = 0;
+    let raf = 0;
+
+    const apply = () => {
+      raf = 0;
+      if (!desktop.matches || !isOpen || !pinWrapRef?.current) {
+        content.style.transform = "";
+        return;
+      }
+      const scrolled = -pinWrapRef.current.getBoundingClientRect().top;
+      const y = Math.min(Math.max(scrolled, 0), extra);
+      content.style.transform = `translate3d(0, ${-y}px, 0)`;
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(apply); };
+    const measure = () => {
+      extra = desktop.matches && isOpen ? Math.max(0, Math.ceil(content.scrollHeight - drawer.clientHeight)) : 0;
+      onExtraChange?.(extra);
+      apply();
+    };
+
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(content);
+    ro.observe(drawer);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    desktop.addEventListener("change", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      desktop.removeEventListener("change", measure);
+      if (raf) cancelAnimationFrame(raf);
+      content.style.transform = "";
+      onExtraChange?.(0);
+    };
+  }, [isOpen, slide.id, drawerRef, pinWrapRef, onExtraChange]);
+
   const [copied, setCopied] = useState(false);
-  const [expandedRow, setExpandedRow] = useState(null);
   const openWaitlist = useStore((s) => s.openWaitlist);
+  const piece = collection.find((p) => p.id === slide.id);
+
   const handleShare = async () => {
     try {
-      const shareUrl = `${window.location.origin}/watches?open=${slide.id}`;
+      const shareUrl = `${window.location.origin}/watch/${slide.id}/`;
       if (navigator.clipboard) {
         await navigator.clipboard.writeText(shareUrl);
       }
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
     }
-    catch {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    }
+    catch { /* ignore */ }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
   };
-  const detailItems = [
-    {
-      id: "technical",
-      label: "Technical details",
-      icon: SlidersHorizontal,
-      body: `${slide.detailSpecs.caseSize}. ${slide.detailSpecs.dialMaterial}. ${slide.detailSpecs.numbering}.`,
-    },
-    {
-      id: "ritual",
-      label: "The ritual record",
-      icon: FileText,
-      body: getPractitionerName()
-        ? `Energized as a ritual by ${getPractitionerName()} before dispatch. Accompanying linen card records the ritual performed. We sell the ritual that was performed; nothing more is promised.`
-        : "Energized as a ritual before dispatch. Accompanying linen card records the ritual performed. We sell the ritual that was performed; nothing more is promised.",
-    },
-    {
-      id: "selenite",
-      label: "Selenite resting plate",
-      icon: Sparkles,
-      body: "Selenite is traditionally used to cleanse other stones. Optional resting plate available to add when your allocation opens.",
-    },
-    {
-      id: "care",
-      label: "Care & warranty",
-      icon: Shield,
-      body: "Keep away from sharp impact and harsh chemicals. Care & warranty terms will be shared with confirmed allocation holders.",
-    },
-    {
-      id: "shipping",
-      label: "Shipping",
-      icon: Package,
-      body: "Each numbered timepiece ships directly after its recorded ritual is completed.",
-    },
+
+  const checklist = [
+    slide.size || "38MM",
+    "Brushed stainless steel case",
+    `Natural ${(slide.stoneLabel || "").toLowerCase()} dial`,
+    "Individually numbered dial",
+    `Limited to ${SITE_CONFIG.editionPerStone} pieces`,
+    "Unisex",
   ];
-  return (<aside ref={drawerRef} aria-label={`${slide.titleLine1} product details`} aria-hidden={!isOpen} className={`absolute z-30 bg-white text-[#111111] font-hero-inter overflow-y-auto overscroll-contain
-        bottom-0 left-0 right-0 h-[54%] md:top-0 md:bottom-0 md:left-auto md:right-0 md:h-full md:w-[35vw]
-        translate-y-full md:translate-y-0 md:translate-x-full shadow-2xl ${isOpen ? "pointer-events-auto" : "pointer-events-none"}`}>
-    <div className="h-full flex flex-col justify-between px-6 py-7 md:px-9 lg:px-11 md:py-10">
-      <div>
-        {/* Title (Cormorant Garamond 500) + Dial & Compact 38MM (Jost) */}
-        <div data-detail-stagger className="mb-2">
-          <h2 className="font-serif font-medium uppercase text-[#111111] text-[clamp(32px,2.8vw,42px)] leading-[0.98] tracking-[0.04em]">
-            {slide.titleLine1}
-          </h2>
-          <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <span className="font-sans font-normal text-[13px] uppercase tracking-[0.13em] text-[#444444]">
-              {slide.titleLine2}
-            </span>
-            <span aria-hidden="true" className="text-[#999999] text-[11px]">&middot;</span>
-            <span className="font-sans font-medium tabular-nums text-[12px] uppercase tracking-[0.11em] text-[#666666]">
-              {slide.size}
-            </span>
-          </div>
-        </div>
 
-        {/* DIAL NO. 0147 · CITRINE */}
-        <p data-detail-stagger className="font-sans text-[11px] font-medium tabular-nums uppercase tracking-[0.13em] text-[#777777] mb-6">
-          DIAL NO. {slide.sampleDialNo} &middot; {slide.stoneLabel}
+  return (<aside ref={drawerRef} aria-label={`${slide.titleLine1} product details`} aria-hidden={!isOpen} className={`absolute z-30 font-sans overflow-y-auto md:overflow-hidden overscroll-contain
+        bottom-0 left-0 right-0 h-[54%] md:top-0 md:bottom-0 md:left-auto md:right-0 md:h-full md:w-[50vw]
+        translate-y-full md:translate-y-0 md:translate-x-full shadow-2xl md:shadow-none ${isOpen ? "pointer-events-auto" : "pointer-events-none"}`}
+    style={{ backgroundColor: CREAM, color: INK }}>
+    <div ref={contentRef} className="min-h-full flex flex-col px-6 py-7 md:px-[3vw] lg:px-[3.5vw] md:pt-[48px] md:pb-10 will-change-transform">
+
+      {/* Eyebrow + italic name + one line */}
+      <div data-detail-stagger>
+        <p className="m-0 uppercase text-[11px] tracking-[0.28em]" style={{ color: MUTED }}>
+          {slide.stoneLabel}
         </p>
-
-        {/* Two half-width outline buttons: Add to wishlist | Share */}
-        <div data-detail-stagger className="grid grid-cols-2 gap-3 mb-5">
-          <button type="button" onClick={() => setWishlisted((v) => !v)} data-cursor="LINK" className={`h-[42px] border text-[13px] font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer ${wishlisted
-            ? "border-[#111111] bg-[#111111] text-white"
-            : "border-[#111111]/20 text-[#111111] hover:border-[#111111]"}`}>
-            <Heart size={13} strokeWidth={1.5} className={wishlisted ? "fill-white" : ""} />
-            <span>{wishlisted ? "Saved" : "Add to wishlist"}</span>
-          </button>
-
-          <button type="button" onClick={handleShare} data-cursor="LINK" className="h-[42px] border border-[#111111]/20 hover:border-[#111111] text-[#111111] text-[13px] font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer">
-            {copied ? <Check size={13} strokeWidth={1.5} /> : <Share2 size={13} strokeWidth={1.5} />}
-            <span>{copied ? "Link copied" : "Share"}</span>
-          </button>
-        </div>
-
-        {/* JOIN THE WAITLIST CTA */}
-        <div data-detail-stagger className="pb-6 mb-6 border-b border-black/10">
-          <button type="button" onClick={() => openWaitlist(slide.id)} data-cursor="LINK" className="w-full h-[44px] border border-[#111111] text-[#111111] hover:bg-[#111111] hover:text-white transition-colors duration-200 text-[12px] font-medium uppercase tracking-[0.13em] cursor-pointer">
-            JOIN THE WAITLIST
-          </button>
-        </div>
-
-        {/* Icon list */}
-        <ul data-detail-stagger className="flex flex-col gap-[16px]">
-          {detailItems.map((item) => {
-            const Icon = item.icon;
-            const isExpanded = expandedRow === item.id;
-            return (<li key={item.id} className="border-b border-black/[0.06] pb-3 last:border-b-0 last:pb-0">
-              <button type="button" onClick={() => setExpandedRow(isExpanded ? null : item.id)} data-cursor="LINK" className="w-full flex items-center justify-between text-left group cursor-pointer">
-                <span className="flex items-center gap-3 font-sans text-[14px] font-medium text-[#111111] group-hover:opacity-70 transition-opacity">
-                  <Icon size={15} strokeWidth={1.35} className="text-[#111111]/75 shrink-0" />
-                  <span>{item.label}</span>
-                </span>
-                <ChevronDown size={13} strokeWidth={1.4} className={`text-[#888888] transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`} />
-              </button>
-              {isExpanded && (<p className="mt-2.5 pl-[27px] font-sans text-[16px] leading-[1.6] text-[#444444]">
-                {item.body}
-              </p>)}
-            </li>);
-          })}
-        </ul>
+        <h2 className="mt-3 mb-0 font-serif italic font-normal uppercase text-[clamp(34px,3vw,46px)] leading-none tracking-[0.04em]">
+          {slide.titleLine1}
+        </h2>
+        <p className="mt-4 mb-0 text-[15px] leading-[1.6]" style={{ color: "#3A3631" }}>
+          {piece?.line || slide.filmHeadline}
+        </p>
       </div>
 
-      {/* Subtle copy-compliant footer line */}
-      <p data-detail-stagger className="mt-6 pt-4 border-t border-black/10 font-sans text-[15px] leading-[1.6] text-[#555555]">
-        {slide.bodyCopy}
-      </p>
+      {/* ✓ Spec checklist */}
+      <ul data-detail-stagger className="mt-6 mb-0 p-0 list-none flex flex-col gap-3">
+        {checklist.map((item) => (
+          <li key={item} className="flex items-center gap-3 uppercase text-[12px] tracking-[0.12em]">
+            <Tick />
+            {item}
+          </li>
+        ))}
+      </ul>
+
+      {/* Six-stone switcher (like czard's Veni / Vidi / Vici thumbnails) */}
+      <div data-detail-stagger className="mt-7 pt-6 border-t border-black/10">
+        <p className="m-0 uppercase text-[11px] tracking-[0.28em]" style={{ color: MUTED }}>The six stones</p>
+        <div className="mt-3 grid grid-cols-6 gap-2">
+          {collection.map((p) => {
+            const active = p.id === slide.id;
+            return (
+              // plain <a>: a full load of /watch/<id>/ opens the chosen watch
+              <a
+                key={p.id}
+                href={`/watch/${p.id}/`}
+                aria-label={`${p.name}, ${p.stone}`}
+                aria-current={active ? "true" : undefined}
+                className="relative block aspect-[3/4] border transition-colors hover:border-black/30"
+                style={{ borderColor: active ? INK : "transparent" }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={p.images.front} alt="" className="absolute inset-0 w-full h-full object-contain p-1" draggable={false} />
+              </a>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Price + CTA */}
+      <div data-detail-stagger className="mt-auto pt-8">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <p className="m-0 font-serif text-[28px] leading-none">{slide.pricePlaceholder || `₹ ${SITE_CONFIG.watchPrice}`}</p>
+            <p className="mt-2 mb-0 text-[12px]" style={{ color: MUTED }}>
+              {slide.dialRangeLabel}
+            </p>
+          </div>
+          <button type="button" onClick={handleShare} data-cursor="LINK" aria-label="Copy link to this watch"
+            className="shrink-0 flex items-center gap-2 text-[12px] uppercase tracking-[0.14em] hover:opacity-70 transition-opacity cursor-pointer" style={{ color: MUTED }}>
+            {copied ? <Check size={13} strokeWidth={1.5} /> : <Share2 size={13} strokeWidth={1.5} />}
+            {copied ? "Copied" : "Share"}
+          </button>
+        </div>
+        <button type="button" onClick={() => openWaitlist(slide.id)} data-cursor="LINK"
+          className="mt-5 w-full py-4 font-semibold uppercase text-[12px] tracking-[0.2em] transition-opacity hover:opacity-90 cursor-pointer"
+          style={{ backgroundColor: INK, color: CREAM }}>
+          Join the waitlist
+        </button>
+        <p className="mt-4 mb-0 text-[12px] leading-[1.6]" style={{ color: MUTED }}>
+          {slide.bodyCopy}
+        </p>
+      </div>
     </div>
   </aside>);
 }
